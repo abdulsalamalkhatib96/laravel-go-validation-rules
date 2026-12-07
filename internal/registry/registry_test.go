@@ -58,3 +58,24 @@ func TestCurrencyRegistryConsistency(t *testing.T) {
 		t.Fatal("XAU must not have inferred minor units")
 	}
 }
+
+func TestRegistryInvalidShapes(t *testing.T) {
+	for _, code := range []string{"", "1", "ABCDEF", "ＡＥ"} {
+		if Country(code) || Country3(code) || CountryNumeric(code) || CurrencyNumeric(code) || Subdivision(code) {
+			t.Errorf("invalid shape accepted: %q", code)
+		}
+	}
+	for _, code := range []string{"AE-", "ZZ-AB", "AE-1234", "ae-du"} {
+		if Subdivision(code) {
+			t.Errorf("invalid subdivision: %q", code)
+		}
+	}
+	for _, code := range []string{"", "+0", "+1234", "+1a"} {
+		if Dial(code) {
+			t.Errorf("invalid dial code: %q", code)
+		}
+	}
+	if Digits("") || Digits("1a") || !Digits("0123") || CurrencyNumeric("000") {
+		t.Fatal("invalid numeric registry input")
+	}
+}

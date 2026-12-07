@@ -1,12 +1,13 @@
 # Release status
 
-The documented feature scope is implemented. CI run 47809840015 passed
-with 93.2% total statement coverage and no known vulnerabilities reported
-by govulncheck. Subdivision registry was migrated to licensed CLDR
-release-49 plus 19 documented territory assignments; exact snapshot reproduction and independent reference equality are enforced. Official SIX currency comparison passed.
+The documented functional scope is implemented. Full CI and exact registry
+comparison passed at abadf7be98776394feb6ee138c34178ec871478b.
+The previous measured project-wide coverage was 93.2%, above the 90%
+stable target. This release candidate replaces the currency generator's
+data source with Apache-2.0 Moov metadata, retaining the same 176 verified
+records and Unicode-3.0 subdivision data (5046 exact-reference codes).
 
-Remaining gates: successful CI on latest commit, verify registry equality after the overlay, document
-currency metadata redistribution decision, independent security review
-and real-world adoption. Stable release requires explicit review,
-90% total coverage and exact-commit CI. No stable or beta tag until
-the applicable release gates are met.
+First public beta v0.9.0 is gated on the exact release commit's CI and
+registry verification. Stable v1.0.0 still requires independent security
+review, API compatibility review and real-world adoption. No new feature
+expansion is planned before feedback. See docs/release.md.

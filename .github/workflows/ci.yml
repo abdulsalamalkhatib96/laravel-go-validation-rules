@@ -43,3 +43,44 @@ jobs:
           gofmt -d .
           test -z "$(gofmt -l .)"
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: bash scripts/verify-registries.sh
+  publish-first-beta:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.head_commit.message == 'release: publish v0.9.0'
+    needs: [test, registry]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish first beta after all checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git ls-files --error-unmatch go.sum >/dev/null
+          if git ls-remote --exit-code --tags origin refs/tags/v0.9.0 >/dev/null; then
+            echo "Refusing to replace existing tag"
+            exit 1
+          else
+            test "$?" -eq 2
+          fi
+          gh release create v0.9.0 --target "$GITHUB_SHA" --title "v0.9.0 — First public beta" --prerelease --notes-file CHANGELOG.md
+      - name: Request Go module indexing
+        run: |
+          curl --fail --show-error --silent --retry 5 --retry-all-errors --retry-delay 3 --max-time 30 "https://proxy.golang.org/github.com/abdulsalamalkhatib96/laravel-go-validation-rules/@v/v0.9.0.info"

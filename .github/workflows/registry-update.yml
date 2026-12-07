@@ -6,14 +6,13 @@ on:
     paths:
       - '.github/workflows/registry-update.yml'
       - 'internal/registry/**'
-      - 'scripts/currency-registry.go'
-      - 'scripts/subdivision-registry.py'
+      - 'scripts/**'
   schedule:
     - cron: '23 4 1 * *'
 permissions:
   contents: read
 jobs:
-  currency:
+  registry:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,34 +20,4 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Download official SIX List One for review
-        run: |
-          curl --fail --show-error --silent --location --max-time 60 --max-filesize 2097152 'https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml' -o /tmp/list-one.xml
-          sha256sum /tmp/list-one.xml
-          go run scripts/currency-registry.go /tmp/list-one.xml >/tmp/currency_data.go
-          gofmt -w /tmp/currency_data.go
-          sed -n '/^const CurrencyVersion/,$p' internal/registry/currency_data.go >/tmp/current
-          sed -n '/^const CurrencyVersion/,$p' /tmp/currency_data.go >/tmp/upstream
-          diff -u /tmp/current /tmp/upstream
-      - name: Verify pinned registries
-        run: go test ./internal/registry
-
-  subdivisions:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: false
-      - name: Verify licensed CLDR source snapshot
-        run: |
-          curl --fail --show-error --silent --location --max-time 60 --max-filesize 2097152 'https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/validity/subdivision.xml' -o /tmp/cldr-subdivision.xml
-          python3 scripts/subdivision-registry.py /tmp/cldr-subdivision.xml >/tmp/subdivision_data.go
-          diff -u internal/registry/subdivision_data.go /tmp/subdivision_data.go
-          go test ./internal/registry
-      - name: Verify exact membership against Debian iso-codes
-        run: |
-          curl --fail --show-error --silent --location --max-time 60 --max-filesize 8388608 'https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/v4.20.1/data/iso_3166-2.json' -o /tmp/iso_3166-2.json
-          sha256sum /tmp/iso_3166-2.json
-          ISO_SUBDIVISIONS_REFERENCE=/tmp/iso_3166-2.json go test -v ./internal/registry -run '^TestSubdivisionReference$'
+      - run: bash scripts/verify-registries.sh

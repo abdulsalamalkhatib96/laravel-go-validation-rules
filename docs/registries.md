@@ -18,18 +18,22 @@
   the pinned Debian snapshot (5046 codes). This is a versioned reference,
   not a live ISO certification. Use a reviewed custom CodeRegistry when
   jurisdiction-specific changes require it.
-- ISO 4217: 176 codes after excluding XXX/XTS, factual code/numeric/minor-unit
-  metadata from SIX List One published 2026-09-17. Official XML comparison
-  succeeded in run 47809840112; SHA-256
-  33139b438657d1cee116ba737807ea71d19d6de4b90f799a09c56f0cc6a1b0ff.
+- ISO 4217: 176 active codes excluding XXX/XTS. Numeric and minor-unit
+  metadata are generated from the explicitly Apache-2.0-licensed Moov
+  iso4217.go at commit b61e810c51486036ee4494916d4ffe81d1f61e7e
+  (blob 2b7654fcf9416298c483ff71bd5cc8469a0a646d).
+  ISO permits free-of-charge use of its codes; the 2026-09-17 SIX List One
+  is used to select active membership and independently verify each record.
+  For 11 metals/funds/special codes the library rejects CurrencyAmount
+  instead of treating non-applicable minor units as zero.
+  The generated values match the prior 176 records exactly.
+  https://www.iso.org/iso-4217-currency-codes.html
   https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html
-  ISO expressly permits free-of-charge use of country, currency and language
-  codes: https://www.iso.org/iso-4217-currency-codes.html .
-  No full XML, currency names, or standard text is redistributed. The MIT
-  license covers our code, not third-party data. The scope of redistribution
-  rights over the complete extracted currency metadata (including minor units)
-  remains unconfirmed; no legal clearance is claimed. Review before tagging
-  public releases, or adopt a separately licensed source with equivalent facts.
+  Apache notice: licenses/Apache-2.0-moov.txt and THIRD_PARTY_NOTICES.md.
+  No SIX XML, names or standard text is bundled. We do not claim an open
+  license for the SIX source files or independent legal clearance. The beta
+  uses the separately licensed code-derived table, not an assumed license
+  for the original ISO publication.
 - Calling codes and phone: phonenumbers/v2 v2.1.0.
 - IBAN: bowerbird-si/laravel-go-iban v0.1.0 (MIT); see upstream SWIFT registry
   provenance. Unicode/language: Go Unicode tables and x/text v0.44.0.

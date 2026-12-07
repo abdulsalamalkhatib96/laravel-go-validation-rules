@@ -1,6 +1,8 @@
-// Code generated from ISO 4217 List One metadata, 2026-09-17; DO NOT EDIT.
-// Source snapshot: unitsml/iso4217 raw/list-one.xml blob 1b8df1bec436592b955286d4e39c72518be9e444.
-// Only code, numeric code and minor-unit facts are retained; XXX/XTS excluded.
+// Code generated from Apache-2.0 Moov iso4217 metadata; DO NOT EDIT.
+// Source: moov-io/iso4217 commit b61e810c51486036ee4494916d4ffe81d1f61e7e.
+// Active ISO codes selected by the 2026-09-17 List One membership policy.
+// Special units without applicable minor units use -1 rather than Moov's 0.
+// SPDX-License-Identifier: Apache-2.0
 package registry
 
 const CurrencyVersion = "2026-09-17"

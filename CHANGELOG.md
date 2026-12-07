@@ -1,23 +1,15 @@
 # Changelog
 
-## Unreleased
+## v0.9.0 — First public beta
 
-Native foundation, international codes, Unicode/name and phone rules, exact
-financial and checksum validation, formats, composites, business rules and
-typed database callback adapters. Initial CI and tests. No stable release.
-
-### Release hardening
-
-- Fail closed for invalid domain policy configuration, with precomputed
-  immutable domain matching.
-- Reject contradictory numeric policies and attempts to widen protocol
-  limits; preserve exact financial arithmetic.
-- Prevent query-valued MongoDB IN operands, test concurrent rule use
-  and scoped SQL validation.
-- Extend versioned registry comparison, document remaining data rights
-  review and expand coverage across rules, localization and examples.
-
-- Replace outdated subdivision membership with licensed CLDR release-49 regular validity; document differences from ISO and retain custom registry support.
-- Prior CI passed with 93.2% statement coverage and no vulnerabilities reported by govulncheck.
-
-- Reconcile 19 territory assignments categorized as deprecated for CLDR locales but retained in Debian iso-codes; require exact reference equality instead of suppressing differences.
+- Native Laravel Go validation extensions, with typed immutable builders,
+  contextual localization and distinct configuration/operational errors.
+- International country, subdivision, currency, language and calling codes;
+  Unicode names and identity, phone, financial, IBAN, network and format rules.
+- Exact decimal arithmetic, composite and cross-field business validation,
+  scoped SQL and optional MongoDB batch adapters.
+- 249 assigned countries, 5046 subdivision reference codes, 176 current
+  currency codes. Licensed upstream data provenance and reproducible CI checks.
+- Security hardening, race and fuzz tests, compatibility and usage docs.
+- Independent project; pre-1.0 API, no production certification or independent
+  security audit. See docs/contracts.md for limitations.

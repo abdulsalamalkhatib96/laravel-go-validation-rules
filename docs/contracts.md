@@ -1,0 +1,45 @@
+# Contracts and data provenance
+
+Country alpha-2 uses a fixed assigned-code list; alpha-3, numeric, subdivision
+and currency use pinned github.com/biter777/countries v1.7.5 (BSD-2-Clause).
+This snapshot is not certified as a current ISO registry; historical or
+newly introduced currencies/subdivisions require an update and verification.
+Language and locale use x/text tables; calling codes and phones use
+nyaruka/phonenumbers/v2 v2.1.0. Phone format accepts only ASCII digits and
+ordinary formatting punctuation; international plus prefix is required
+unless default region or sibling country is given. Mobile/landline reject
+ambiguous FIXED_LINE_OR_MOBILE. Phone validity does not prove ownership.
+
+IBAN delegates to bowerbird-si/laravel-go-iban v0.1.0 (MIT); strict electronic
+or its formatted parser. National checksums are not separately enforced.
+Card number checks length and Luhn only, not scheme, account or ownership.
+Decimal checks original exact decimal text, integral or native numeric.Decimal
+values and rejects float fields. Scale is max fractional digits, ExactScale
+requires exact count. Precision excludes leading integer zeros and includes
+fractional zeros. No exponent notation. Currency digits follow pinned registry.
+
+PersonName is a bounded Unicode policy, not universal name recognition.
+Allows letters and combining marks, selected separators and Arabic-script
+ZWNJ context; excludes invisible/control/bidi and nonmeaningful letter-only
+names. AllowedScripts permits Common and Inherited characters; not a complete
+spoofing/confusable policy. DisposableEmail's default list is intentionally
+small; inject your maintained list. BusinessEmail is an explicit allowlist,
+not evidence of employment. No DNS or network checks.
+
+PublicIP is a conservative literal policy, not complete IANA registry or
+SSRF mitigation. DomainName/Hostname validate syntax only, not DNS. Use DNS
+resolution, redirect controls and egress restrictions separately.
+
+Composite rules accept ordinary value rules, not framework metadata wrappers.
+Delimited validates children individually but reports on the parent field:
+the native Failure contract cannot carry a separate child path here.
+Business dates accept ISO dates or RFC3339 instants; provide timezone and
+clock explicitly for policies. WorkingDay is weekday policy; holidays require
+application logic. FileChecksum is SHA-256, bounded streaming; a blocking file
+reader must itself support interruption.
+
+Database callbacks must enforce tenant scope, soft-delete and ownership,
+with parameterized queries and cancellation. No ORM abstraction or automatic
+MongoDB integration. ScopedExists/Unique delegate to native rules. Unique
+validation cannot prevent races; use database unique indexes. Authorization
+must still be enforced independently.

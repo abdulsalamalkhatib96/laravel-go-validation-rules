@@ -1,0 +1,41 @@
+name: Go CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Verify dependencies
+        run: |
+          go mod tidy
+          go mod verify
+          if git ls-files --error-unmatch go.sum >/dev/null 2>&1; then
+            git diff --exit-code -- go.mod go.sum
+          else
+            echo BEGIN_GO_MOD
+            cat go.mod
+            echo END_GO_MOD
+            echo BEGIN_GO_SUM
+            cat go.sum
+            echo END_GO_SUM
+          fi
+      - run: go vet ./...
+      - run: go test -race -coverprofile=coverage.out ./...
+      - run: go test -run '^$' -bench . -benchmem ./...
+      - run: go test ./rules -run '^$' -fuzz '^FuzzPersonName$' -fuzztime 5s
+      - run: go test ./rules -run '^$' -fuzz '^FuzzDecimal$' -fuzztime 5s
+      - run: go test ./rules -run '^$' -fuzz '^FuzzIBAN$' -fuzztime 5s
+      - name: Formatting
+        run: |
+          gofmt -d .
+          test -z "$(gofmt -l .)"
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...

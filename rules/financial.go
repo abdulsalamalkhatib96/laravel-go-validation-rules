@@ -125,15 +125,21 @@ type DecimalRule struct {
 	code                                     string
 }
 
-func Decimal() DecimalRule                               { return DecimalRule{code: "decimal"} }
-func DecimalScale(n int) DecimalRule                     { return DecimalRule{code: "decimal_scale", scale: n, hasScale: true} }
-func DecimalPrecision(n int) DecimalRule                 { return DecimalRule{code: "decimal_precision", precision: n, hasPrecision: true} }
-func MoneyAmount() DecimalRule                           { return DecimalRule{code: "money_amount", min: "0"} }
-func PositiveAmount() DecimalRule                        { return DecimalRule{code: "positive_amount"} }
-func NonNegativeAmount() DecimalRule                     { return DecimalRule{code: "non_negative_amount", min: "0"} }
-func Percentage() DecimalRule                            { return DecimalRule{code: "percentage", min: "0", max: "100"} }
-func ExchangeRate() DecimalRule                          { return DecimalRule{code: "exchange_rate"} }
-func CurrencyAmount(field string) DecimalRule            { return DecimalRule{code: "currency_amount", min: "0", currencyField: field} }
+func Decimal() DecimalRule { return DecimalRule{code: "decimal"} }
+func DecimalScale(n int) DecimalRule {
+	return DecimalRule{code: "decimal_scale", scale: n, hasScale: true}
+}
+func DecimalPrecision(n int) DecimalRule {
+	return DecimalRule{code: "decimal_precision", precision: n, hasPrecision: true}
+}
+func MoneyAmount() DecimalRule       { return DecimalRule{code: "money_amount", min: "0"} }
+func PositiveAmount() DecimalRule    { return DecimalRule{code: "positive_amount"} }
+func NonNegativeAmount() DecimalRule { return DecimalRule{code: "non_negative_amount", min: "0"} }
+func Percentage() DecimalRule        { return DecimalRule{code: "percentage", min: "0", max: "100"} }
+func ExchangeRate() DecimalRule      { return DecimalRule{code: "exchange_rate"} }
+func CurrencyAmount(field string) DecimalRule {
+	return DecimalRule{code: "currency_amount", min: "0", currencyField: field}
+}
 func (r DecimalRule) Precision(n int) DecimalRule        { r.precision = n; r.hasPrecision = true; return r }
 func (r DecimalRule) Scale(n int) DecimalRule            { r.scale = n; r.hasScale = true; return r }
 func (r DecimalRule) ExactScale(n int) DecimalRule       { r.exact = n; r.hasExact = true; return r }

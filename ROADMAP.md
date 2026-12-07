@@ -1,9 +1,18 @@
 # Development status
 
-Initial snapshot covers the rule families from the proposed v0.1–v0.7
-roadmap, with bounded input, immutable builders and native integration.
-Not yet a release. Remaining: CI compilation/race/fuzz/security checks;
-verify pinned registry coverage and data licenses; extend tests and
-benchmarks; verified domestic bank account policy data; optional direct MongoDB adapter; expanded per-rule translations; full API review and 90% coverage
-target; versioned release and pkg.go.dev verification. Do not claim v1.0
-before these gates or implement duplicate framework rules.
+Implemented: native rule families, typed SQL and optional MongoDB batch
+adapters, immutable custom code registries, name policies, locale resolver,
+versioned ISO 4217 data, review-only registry updater, integration tests
+and fuzz targets.
+
+Remaining release gates: confirm CI on the exact candidate, commit the
+expanded module graph and checksums, raise measured project-wide coverage
+toward the 90% stable-release target, verify subdivisions and other
+upstream registry currency/redistribution notices independently, review
+localization and API compatibility, and verify real-world adoption.
+Domestic bank-account formats remain application-provided policies;
+there is no certified universal national account registry.
+
+The manual release workflow requires successful CI on the exact main
+commit; stable v1.0 also requires 90% coverage and explicit review.
+No automatic stable release. No duplicate framework rules.

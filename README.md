@@ -48,3 +48,37 @@ Reuse framework MACAddress, HexColor, Base64, Timezone, Required, Each, When,
 Exists, Unique, etc. We deliberately do not duplicate equivalent checks.
 
 See docs/contracts.md and ROADMAP.md for detailed limits and remaining gates.
+
+## Custom policies and registries
+
+```go
+r := rules.PersonName(rules.NamePolicy{
+    Scripts: []string{"Arabic", "Latin"},
+    MaxRunes: 100,
+    RequireNFC: true,
+})
+codes, err := rules.NewCodeRegistry("tenant-policy-2026", "AE", "XK")
+if err != nil { return err }
+country := rules.CountryCode().WithRegistry(codes)
+```
+
+The default registry excludes user-assigned country codes. A custom registry
+replaces membership, retains strict ASCII syntax, and does not imply an
+official ISO assignment. The current currency snapshot is 2026-09-17; see
+[registry provenance](docs/registries.md). Money rules reject codes without
+applicable minor units.
+
+## Database adapters
+
+```go
+lookup := rules.SQLBatchLookup[string]("users", "id", func(q *db.Query) *db.Query {
+    return q.Where("tenant_id", "=", tenantID).WhereNull("deleted_at")
+})
+ruleForIDs := rules.ModelsExist(lookup)
+```
+
+An optional adapter at `adapters/mongodb` accepts a MongoDB collection,
+field name and nonempty application-owned scope. It uses a single bounded
+query, an AND with the requested IDs and a projection. Callers must own
+authorization, tenant policy and client lifetime. No untrusted filter
+documents. See [API](docs/api.md) and [release gates](docs/release.md).

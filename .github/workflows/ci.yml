@@ -42,17 +42,7 @@ jobs:
       - run: go test ./rules -run '^$' -fuzz '^FuzzPersonName$' -fuzztime 5s
       - run: go test ./rules -run '^$' -fuzz '^FuzzDecimal$' -fuzztime 5s
       - run: go test ./rules -run '^$' -fuzz '^FuzzIBAN$' -fuzztime 5s
-      - run: go test ./rules -run '^
-        run: |
-          gofmt -d .
-          test -z "$(gofmt -l .)"
-      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
- -fuzz '^FuzzDelimited
-        run: |
-          gofmt -d .
-          test -z "$(gofmt -l .)"
-      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
- -fuzztime 5s
+      - run: go test ./rules -run '^$' -fuzz '^FuzzDelimited$' -fuzztime 5s
       - name: Formatting
         run: |
           gofmt -d .

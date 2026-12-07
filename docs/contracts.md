@@ -39,6 +39,6 @@ application logic. FileChecksum is SHA-256, bounded streaming; a blocking file
 reader must itself support interruption.
 
 Database callbacks must enforce tenant scope, soft-delete and ownership,
-with parameterized queries and cancellation. SQLBatchLookup uses Laravel's parameterized WhereIn and mandatory grouped scope; custom callbacks can use MongoDB. No ORM abstraction or automatic MongoDB integration. ScopedExists/Unique delegate to native rules. Unique
+with parameterized queries and cancellation. SQLBatchLookup uses Laravel's parameterized WhereIn and mandatory grouped scope; custom callbacks can use MongoDB. The optional adapters/mongodb package accepts a caller-owned collection and trusted nonempty scope. No ORM abstraction or automatic connection setup. ScopedExists/Unique delegate to native rules. Unique
 validation cannot prevent races; use database unique indexes. Authorization
 must still be enforced independently.

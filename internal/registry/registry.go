@@ -2,6 +2,7 @@
 package registry
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -47,7 +48,8 @@ func Subdivision(s string) bool {
 	if len(s) < 4 || len(s) > 6 || s[2] != '-' || !Country(s[:2]) {
 		return false
 	}
-	return countries.SubdivisionCode(s).IsValid()
+	_, ok := slices.BinarySearch(subdivisions, s)
+	return ok
 }
 func Dial(s string) bool {
 	s = strings.TrimPrefix(s, "+")
@@ -75,3 +77,5 @@ func CurrencyMinorUnits(code string) (int, bool) {
 	record, ok := currencyTable[code]
 	return record.units, ok && record.units >= 0
 }
+
+var subdivisions = strings.Fields(subdivisionCodes)

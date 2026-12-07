@@ -7,6 +7,7 @@ on:
       - '.github/workflows/registry-update.yml'
       - 'internal/registry/**'
       - 'scripts/currency-registry.go'
+      - 'scripts/subdivision-registry.py'
   schedule:
     - cron: '23 4 1 * *'
 permissions:
@@ -40,7 +41,13 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Compare pinned subdivision registry against Debian iso-codes
+      - name: Verify licensed CLDR source snapshot
+        run: |
+          curl --fail --show-error --silent --location --max-time 60 --max-filesize 2097152 'https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/validity/subdivision.xml' -o /tmp/cldr-subdivision.xml
+          python3 scripts/subdivision-registry.py /tmp/cldr-subdivision.xml >/tmp/subdivision_data.go
+          diff -u internal/registry/subdivision_data.go /tmp/subdivision_data.go
+          go test ./internal/registry
+      - name: Report independent differences against Debian iso-codes
         run: |
           curl --fail --show-error --silent --location --max-time 60 --max-filesize 8388608 'https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/v4.20.1/data/iso_3166-2.json' -o /tmp/iso_3166-2.json
           sha256sum /tmp/iso_3166-2.json

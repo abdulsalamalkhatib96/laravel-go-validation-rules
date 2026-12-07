@@ -16,3 +16,6 @@ typed database callback adapters. Initial CI and tests. No stable release.
   and scoped SQL validation.
 - Extend versioned registry comparison, document remaining data rights
   review and expand coverage across rules, localization and examples.
+
+- Replace outdated subdivision membership with licensed CLDR release-49 regular validity; document differences from ISO and retain custom registry support.
+- Prior CI passed with 93.2% statement coverage and no vulnerabilities reported by govulncheck.

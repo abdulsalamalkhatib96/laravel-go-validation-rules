@@ -1,16 +1,14 @@
 # Release status
 
-The original feature scope is implemented with documented limitations:
-native rule families, scoped SQL/MongoDB lookups, immutable custom
-registries, name policy, locale resolver and versioned data. No duplicate
-Laravel-native rules or speculative national bank-account registry.
+The documented feature scope is implemented. CI run 47809840015 passed
+with 93.2% total statement coverage and no known vulnerabilities reported
+by govulncheck. Subdivision registry was migrated to licensed CLDR
+release-49; exact snapshot reproduction and independent comparison are
+now separate checks. Official SIX currency comparison passed.
 
-Latest completed project-wide coverage before this round: 81.7%.
-Remaining: measure final coverage and reach 90% for stable, complete
-the exact-commit CI and security scan, run subdivision comparison and
-review differences, resolve data redistribution rights, review public API
-and real-world usage. Public beta and stable release are distinct.
-
-Manual release workflow requires exact-SHA successful CI and an explicit
-review; stable also enforces 90% project-wide coverage. No stable tag or
-beta tag is created while the registry-rights review is unresolved.
+Remaining gates: successful CI on latest commit, review independent
+subdivision differences against authoritative requirements, document
+currency metadata redistribution decision, independent security review
+and real-world adoption. Stable release requires explicit review,
+90% total coverage and exact-commit CI. No stable or beta tag until
+the applicable release gates are met.

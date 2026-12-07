@@ -57,3 +57,5 @@ and integer values are converted to primitives before BSON encoding.
 Money bounds, percentage, port, latitude and longitude constraints cannot
 be widened using custom min/max or scale. Contradictory decimal
 configuration returns ErrConfiguration.
+
+SubdivisionCode defaults to the licensed CLDR release-49 regular snapshot restricted to assigned ISO countries. It validates that snapshot, not live ISO 3166-2. Use WithRegistry for a reviewed application-specific ISO table.

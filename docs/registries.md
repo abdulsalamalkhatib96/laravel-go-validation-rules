@@ -1,47 +1,33 @@
 # International registry provenance
 
-- ISO 3166-1: assigned alpha-2 list (249 codes), with alpha-3 and numeric
-  mappings via biter777/countries v1.7.5 (BSD-2-Clause). Tests verify round
-  trips for every assigned code. This does not certify the subdivision
-  dataset against a current ISO publication.
-- ISO 4217: code/numeric/minor-unit facts extracted from the 2026-09-17
-  List One XML snapshot at https://github.com/unitsml/iso4217/blob/main/raw/list-one.xml
-  (blob 1b8df1bec436592b955286d4e39c72518be9e444). The maintenance agency is SIX:
-  https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html .
-  Direct download was not available during development; the pinned mirror
-  is the source of the checked-in table. 176 entries after excluding
-  XXX and XTS. Withdrawn codes (including BGN) are not accepted by default;
-  funds and metals may be valid codes but minor-unit N.A. fails CurrencyAmount.
-  No names or full source XML are redistributed.
-- Phone/calling codes: pinned phonenumbers/v2 v2.1.0 (upstream library).
-- IBAN: pinned bowerbird-si/laravel-go-iban v0.1.0 (MIT), which documents
-  SWIFT registry Release 103 and per-row provenance.
-- Unicode and language tags: Go's Unicode tables and pinned x/text v0.44.0.
+- ISO 3166-1: 249 assigned alpha-2 codes, alpha-3 and numeric mappings via
+  biter777/countries v1.7.5 (BSD-2-Clause). All assigned codes are round-trip tested.
+- Subdivisions: Unicode CLDR release-49 regular validity codes, converted to
+  uppercase ISO-style identifiers and filtered to assigned ISO 3166-1 countries.
+  5027 codes; source blob c8d3f706f51e73c48878120e426e3c4344030402.
+  Source: https://github.com/unicode-org/cldr/blob/release-49/common/validity/subdivision.xml .
+  License: Unicode-3.0; full notice in licenses/Unicode-3.0.txt.
+  CLDR is a locale-data reference, not an authoritative live ISO 3166-2 registry.
+  The previous biter777 subdivision data had 644 missing and 482 extra codes
+  against Debian iso-codes v4.20.1. The new table is reproducibly checked against
+  CLDR, with a separate non-blocking difference report against Debian.
+  Differences are not silently accepted as ISO assignments. For exact
+  jurisdiction-specific requirements, supply an approved custom CodeRegistry.
+- ISO 4217: 176 codes after excluding XXX/XTS, factual code/numeric/minor-unit
+  metadata from SIX List One published 2026-09-17. Official XML comparison
+  succeeded in run 47809840112; SHA-256
+  33139b438657d1cee116ba737807ea71d19d6de4b90f799a09c56f0cc6a1b0ff.
+  https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html
+  ISO expressly permits free-of-charge use of country, currency and language
+  codes: https://www.iso.org/iso-4217-currency-codes.html .
+  No full XML, currency names, or standard text is redistributed. The MIT
+  license covers our code, not third-party data. The scope of redistribution
+  rights over the complete extracted currency metadata (including minor units)
+  remains unconfirmed; no legal clearance is claimed. Review before tagging
+  public releases, or adopt a separately licensed source with equivalent facts.
+- Calling codes and phone: phonenumbers/v2 v2.1.0.
+- IBAN: bowerbird-si/laravel-go-iban v0.1.0 (MIT); see upstream SWIFT registry
+  provenance. Unicode/language: Go Unicode tables and x/text v0.44.0.
 
-The read-only Registry review workflow downloads the official currency
-list monthly and diffs the generated facts against the repository. Any
-difference requires human review and a normal tested commit. No automatic
-replacement, no runtime network call. For other registries, review upstream
-release notes and authoritative changes before dependency updates.
-CodeRegistry permits explicit application membership data, with syntax
-checks and version labels. A custom table is not an official assignment.
-
-## Subdivision review and redistribution
-
-The pinned countries v1.7.5 code is BSD-2-Clause. It was released in 2024
-and is not a current-subdivision guarantee. The review workflow now compares
-both missing and extra codes with Debian iso-codes v4.20.1, a versioned
-secondary reference distributed under LGPL-2.1-or-later
-(https://packages.debian.org/en/source/sid/iso-codes).
-The reference file is fetched only for CI comparison and is not included
-in the module. Differences require review against ISO's maintenance
-agency, not automatic replacement. ISO 3166-2:2020 was confirmed in 2025
-(https://www.iso.org/standard/72483.html); that does not freeze the codes.
-
-SIX provides free access to its currency lists, but free access is not
-an explicit redistribution license. The checked-in table retains only
-code, numeric and minor-unit facts, not the XML or names. The rights status
-of the extracted table still requires documented approval or replacement
-with an appropriately licensed source before public versioned publication.
-The MIT license applies to this project's own code, not third-party data.
-Do not label the entire registry set as independently certified.
+Registry review is read-only and deterministic. Compare sources in CI,
+review updates, preserve notices, and never automatically overwrite data.

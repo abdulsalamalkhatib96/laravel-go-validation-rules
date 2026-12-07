@@ -40,6 +40,21 @@ func TestSQLBatchTenantScope(t *testing.T) {
 			t.Fatalf("scope or injection: %v", err)
 		}
 	}
+	for _, tc := range []struct {
+		r     validation.Rule
+		value string
+		valid bool
+	}{
+		{ScopedExists("users", "id", "tenant_id", "tenant-one"), "a", true},
+		{ScopedExists("users", "id", "tenant_id", "tenant-one"), "b", false},
+		{ScopedUnique("users", "id", "tenant_id", "tenant-one"), "a", false},
+		{ScopedUnique("users", "id", "tenant_id", "tenant-one"), "b", true},
+	} {
+		err := tc.r.Validate(ctx, validation.Field{Value: tc.value, Present: true})
+		if (err == nil) != tc.valid {
+			t.Fatalf("scoped single lookup: %v", err)
+		}
+	}
 	if _, err := conn.Exec(ctx, "drop table users"); err != nil {
 		t.Fatal(err)
 	}

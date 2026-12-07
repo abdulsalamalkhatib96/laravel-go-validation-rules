@@ -61,3 +61,20 @@ func TestLookup(t *testing.T) {
 		t.Fatal("missing scope accepted")
 	}
 }
+
+func TestScalarIDs(t *testing.T) {
+	type custom string
+	for _, id := range []any{"id", custom("id"), int32(1), uint32(1), bson.NewObjectID()} {
+		if _, ok := scalarID(id); !ok {
+			t.Fatalf("valid ID rejected: %T", id)
+		}
+	}
+	for _, id := range []any{nil, "", bson.Regex{Pattern: ".*"}, []string{"a"}, uint64(1 << 63), 1.2} {
+		if _, ok := scalarID(id); ok {
+			t.Fatalf("unsafe ID accepted: %T", id)
+		}
+	}
+	if _, err := Lookup[string](nil, "_id", bson.D{{Key: "tenant", Value: "one"}}); !errors.Is(err, rules.ErrConfiguration) {
+		t.Fatal("nil collection accepted")
+	}
+}

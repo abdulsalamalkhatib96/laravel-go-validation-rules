@@ -3,7 +3,6 @@ package rules
 import (
 	"context"
 	"net/mail"
-	"slices"
 	"strings"
 
 	"go.laravel.com/validation"
@@ -12,35 +11,49 @@ import (
 
 // DomainPolicy is an immutable explicit email-domain policy, with no DNS lookup.
 type DomainPolicy struct {
-	domains         []string
+	domains         map[string]bool
 	allow           bool
 	message, locale string
+	configErr       error
 }
 
 func DisposableEmail(domains ...string) DomainPolicy {
 	if len(domains) == 0 {
 		domains = []string{"mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com", "yopmail.com"}
 	}
-	return DomainPolicy{domains: slices.Clone(domains)}
+	return domainPolicy(false, domains)
 }
 
 // BusinessEmail requires an explicit allowlist; it cannot prove employment.
 func BusinessEmail(domains ...string) DomainPolicy {
-	return DomainPolicy{domains: slices.Clone(domains), allow: true}
+	return domainPolicy(true, domains)
 }
 func (r DomainPolicy) Message(s string) DomainPolicy { r.message = s; return r }
 func (r DomainPolicy) Locale(s string) DomainPolicy  { r.locale = s; return r }
-func (r DomainPolicy) Rule() Rule {
-	if len(r.domains) == 0 || len(r.domains) > 20000 {
-		return Rule{configErr: invalidConfig("email_domains")}
+func domainPolicy(allow bool, names []string) DomainPolicy {
+	if len(names) == 0 || len(names) > 20000 {
+		return DomainPolicy{configErr: invalidConfig("email_domains")}
 	}
-	domains := make(map[string]bool, len(r.domains))
-	for _, domain := range r.domains {
+	domains := make(map[string]bool, len(names))
+	for _, domain := range names {
+		if len(domain) > 1024 {
+			return DomainPolicy{configErr: invalidConfig("email_domains")}
+		}
 		d, err := idna.Lookup.ToASCII(strings.ToLower(domain))
 		if err != nil || !hostname(d, true) {
-			return Rule{configErr: invalidConfig("email_domains")}
+			return DomainPolicy{configErr: invalidConfig("email_domains")}
 		}
 		domains[d] = true
+	}
+	return DomainPolicy{domains: domains, allow: allow}
+}
+
+func (r DomainPolicy) Rule() Rule {
+	if r.configErr != nil {
+		return Rule{configErr: r.configErr}
+	}
+	if len(r.domains) == 0 {
+		return Rule{configErr: invalidConfig("email_domains")}
 	}
 	return textRule("email_domain_policy", func(s string) bool {
 		if len(s) > 254 {
@@ -60,7 +73,7 @@ func (r DomainPolicy) Rule() Rule {
 			return false
 		}
 		for {
-			if domains[host] {
+			if r.domains[host] {
 				return r.allow
 			}
 			_, tail, ok := strings.Cut(host, ".")

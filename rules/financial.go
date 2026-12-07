@@ -235,6 +235,21 @@ func (r DecimalRule) Validate(ctx context.Context, f validation.Field) error {
 		if r.code == "percentage" && n.Cmp(big.NewRat(100, 1)) > 0 {
 			return false, nil
 		}
+		// Custom bounds cannot widen protocol-defined limits.
+		switch r.code {
+		case "port_number":
+			if scale != 0 || n.Cmp(big.NewRat(1, 1)) < 0 || n.Cmp(big.NewRat(65535, 1)) > 0 {
+				return false, nil
+			}
+		case "latitude", "longitude":
+			limit := int64(90)
+			if r.code == "longitude" {
+				limit = 180
+			}
+			if n.Cmp(big.NewRat(-limit, 1)) < 0 || n.Cmp(big.NewRat(limit, 1)) > 0 {
+				return false, nil
+			}
+		}
 		if r.currencyField != "" {
 			c, ok := text(f.Other(r.currencyField))
 			if !ok || !registry.Currency(c) {

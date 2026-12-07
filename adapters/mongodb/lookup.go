@@ -4,6 +4,7 @@ package mongodb
 
 import (
 	"context"
+	"math"
 	"reflect"
 	"regexp"
 	"time"
@@ -38,13 +39,16 @@ func Lookup[K comparable](collection *mongo.Collection, column string, scope bso
 		if len(ids) == 0 || len(ids) > 1000 {
 			return nil, rules.ErrConfiguration
 		}
+		values := make(bson.A, 0, len(ids))
 		for _, id := range ids {
-			if !safeID(id) {
+			value, ok := scalarID(id)
+			if !ok {
 				return nil, rules.ErrConfiguration
 			}
+			values = append(values, value)
 		}
 		filter := bson.D{{Key: "$and", Value: bson.A{
-			fixed, bson.D{{Key: column, Value: bson.D{{Key: "$in", Value: ids}}}},
+			fixed, bson.D{{Key: column, Value: bson.D{{Key: "$in", Value: values}}}},
 		}}}
 		projection := bson.D{{Key: column, Value: 1}}
 		if column != "_id" {
@@ -74,20 +78,27 @@ func Lookup[K comparable](collection *mongo.Collection, column string, scope bso
 	}, nil
 }
 
-// Restrict IN operands to scalar identifiers. In particular BSON regex
-// values have query semantics even though they satisfy Go comparable.
-func safeID(id any) bool {
-	if _, ok := id.(bson.ObjectID); ok {
-		return true
+// scalarID strips custom marshaling behavior and rejects query-valued
+// operands such as BSON regex. Named string and integer IDs remain usable.
+func scalarID(id any) (any, bool) {
+	if oid, ok := id.(bson.ObjectID); ok {
+		return oid, true
 	}
 	v := reflect.ValueOf(id)
 	switch v.Kind() {
 	case reflect.String:
-		return v.Len() > 0 && v.Len() <= 1024
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
-		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		return true
+		if v.Len() == 0 || v.Len() > 1024 {
+			return nil, false
+		}
+		return v.String(), true
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return v.Int(), true
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		if v.Uint() > math.MaxInt64 {
+			return nil, false
+		}
+		return int64(v.Uint()), true
 	default:
-		return false
+		return nil, false
 	}
 }

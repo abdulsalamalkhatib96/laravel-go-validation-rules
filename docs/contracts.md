@@ -1,7 +1,7 @@
 # Contracts and data provenance
 
 Country alpha-2 uses a fixed assigned-code list; alpha-3, numeric, subdivision
-and currency use pinned github.com/biter777/countries v1.7.5 (BSD-2-Clause).
+use pinned github.com/biter777/countries v1.7.5 (BSD-2-Clause). Currency uses a separate ISO 4217 List One snapshot (see registries.md).
 This snapshot is not certified as a current ISO registry; historical or
 newly introduced currencies/subdivisions require an update and verification.
 Language and locale use x/text tables; calling codes and phones use

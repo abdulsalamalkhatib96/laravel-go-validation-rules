@@ -29,19 +29,19 @@ func CountryNumeric(s string) bool {
 	return Country(c.Alpha2()) && int(c) == n
 }
 func Currency(s string) bool {
-	if len(s) != 3 || s == "XXX" || s == "XTS" {
-		return false
-	}
-	c := countries.CurrencyCodeByName(s)
-	return c.IsValid() && c.Alpha() == s
+	_, ok := currencyTable[s]
+	return ok
 }
 func CurrencyNumeric(s string) bool {
 	if len(s) != 3 || !Digits(s) {
 		return false
 	}
-	n, _ := strconv.Atoi(s)
-	c := countries.CurrencyCode(n)
-	return c.IsValid() && Currency(c.Alpha())
+	for _, record := range currencyTable {
+		if record.numeric == s {
+			return true
+		}
+	}
+	return false
 }
 func Subdivision(s string) bool {
 	if len(s) < 4 || len(s) > 6 || s[2] != '-' || !Country(s[:2]) {
@@ -67,4 +67,11 @@ func Digits(s string) bool {
 		}
 	}
 	return true
+}
+
+// CurrencyMinorUnits returns false for an unknown code or a code whose
+// minor unit is not applicable (e.g. precious-metal units).
+func CurrencyMinorUnits(code string) (int, bool) {
+	record, ok := currencyTable[code]
+	return record.units, ok && record.units >= 0
 }

@@ -1,0 +1,27 @@
+name: Registry review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 1 * *'
+permissions:
+  contents: read
+jobs:
+  currency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Download official SIX List One for review
+        run: |
+          curl --fail --show-error --silent --location --max-time 60 --max-filesize 2097152 'https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml' -o /tmp/list-one.xml
+          sha256sum /tmp/list-one.xml
+          go run scripts/currency-registry.go /tmp/list-one.xml >/tmp/currency_data.go
+          gofmt -w /tmp/currency_data.go
+          sed -n '/^const CurrencyVersion/,$p' internal/registry/currency_data.go >/tmp/current
+          sed -n '/^const CurrencyVersion/,$p' /tmp/currency_data.go >/tmp/upstream
+          diff -u /tmp/current /tmp/upstream
+      - name: Verify pinned registries
+        run: go test ./internal/registry

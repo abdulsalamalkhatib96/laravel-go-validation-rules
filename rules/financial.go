@@ -11,7 +11,6 @@ import (
 
 	"github.com/abdulsalamalkhatib96/laravel-go-validation-rules/internal/checksums"
 	"github.com/abdulsalamalkhatib96/laravel-go-validation-rules/internal/registry"
-	"github.com/biter777/countries"
 	iban "github.com/bowerbird-si/laravel-go-iban"
 	"go.laravel.com/numeric"
 	"go.laravel.com/validation"
@@ -214,7 +213,8 @@ func (r DecimalRule) Validate(ctx context.Context, f validation.Field) error {
 			if !ok || !registry.Currency(c) {
 				return false, nil
 			}
-			if scale > countries.CurrencyCodeByName(c).Digits() {
+			units, supported := registry.CurrencyMinorUnits(c)
+			if !supported || scale > units {
 				return false, nil
 			}
 		}

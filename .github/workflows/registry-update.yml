@@ -25,3 +25,17 @@ jobs:
           diff -u /tmp/current /tmp/upstream
       - name: Verify pinned registries
         run: go test ./internal/registry
+
+  subdivisions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Compare pinned subdivision registry against Debian iso-codes
+        run: |
+          curl --fail --show-error --silent --location --max-time 60 --max-filesize 8388608 'https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/v4.20.1/data/iso_3166-2.json' -o /tmp/iso_3166-2.json
+          sha256sum /tmp/iso_3166-2.json
+          ISO_SUBDIVISIONS_REFERENCE=/tmp/iso_3166-2.json go test -v ./internal/registry -run '^TestSubdivisionReference$'

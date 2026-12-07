@@ -25,3 +25,23 @@ replacement, no runtime network call. For other registries, review upstream
 release notes and authoritative changes before dependency updates.
 CodeRegistry permits explicit application membership data, with syntax
 checks and version labels. A custom table is not an official assignment.
+
+## Subdivision review and redistribution
+
+The pinned countries v1.7.5 code is BSD-2-Clause. It was released in 2024
+and is not a current-subdivision guarantee. The review workflow now compares
+both missing and extra codes with Debian iso-codes v4.20.1, a versioned
+secondary reference distributed under LGPL-2.1-or-later
+(https://packages.debian.org/en/source/sid/iso-codes).
+The reference file is fetched only for CI comparison and is not included
+in the module. Differences require review against ISO's maintenance
+agency, not automatic replacement. ISO 3166-2:2020 was confirmed in 2025
+(https://www.iso.org/standard/72483.html); that does not freeze the codes.
+
+SIX provides free access to its currency lists, but free access is not
+an explicit redistribution license. The checked-in table retains only
+code, numeric and minor-unit facts, not the XML or names. The rights status
+of the extracted table still requires documented approval or replacement
+with an appropriately licensed source before public versioned publication.
+The MIT license applies to this project's own code, not third-party data.
+Do not label the entire registry set as independently certified.

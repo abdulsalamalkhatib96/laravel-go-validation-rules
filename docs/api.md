@@ -46,3 +46,14 @@ Localized wraps ordinary value rules and customizes Failure only. Do not
 wrap rule.Each, rule.When or Bail in composite/Delimited rules. Use native
 framework features for MACAddress, HexColor, Base64, Timezone and presence.
 See contracts.md and registries.md for policy boundaries and sources.
+
+### Additional safety contracts
+
+Email domain lists are normalized and validated once when constructed;
+invalid configuration returns ErrConfiguration, not a permissive fallback.
+MongoDB IN operands are limited to primitive string/integer IDs and
+bson.ObjectID; arbitrary BSON query values are rejected. Named string
+and integer values are converted to primitives before BSON encoding.
+Money bounds, percentage, port, latitude and longitude constraints cannot
+be widened using custom min/max or scale. Contradictory decimal
+configuration returns ErrConfiguration.

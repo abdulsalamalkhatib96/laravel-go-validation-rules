@@ -1,18 +1,16 @@
-# Development status
+# Release status
 
-Implemented: native rule families, typed SQL and optional MongoDB batch
-adapters, immutable custom code registries, name policies, locale resolver,
-versioned ISO 4217 data, review-only registry updater, integration tests
-and fuzz targets.
+The original feature scope is implemented with documented limitations:
+native rule families, scoped SQL/MongoDB lookups, immutable custom
+registries, name policy, locale resolver and versioned data. No duplicate
+Laravel-native rules or speculative national bank-account registry.
 
-Remaining release gates: confirm CI on the exact candidate, commit the
-expanded module graph and checksums, raise measured project-wide coverage
-toward the 90% stable-release target, verify subdivisions and other
-upstream registry currency/redistribution notices independently, review
-localization and API compatibility, and verify real-world adoption.
-Domestic bank-account formats remain application-provided policies;
-there is no certified universal national account registry.
+Latest completed project-wide coverage before this round: 81.7%.
+Remaining: measure final coverage and reach 90% for stable, complete
+the exact-commit CI and security scan, run subdivision comparison and
+review differences, resolve data redistribution rights, review public API
+and real-world usage. Public beta and stable release are distinct.
 
-The manual release workflow requires successful CI on the exact main
-commit; stable v1.0 also requires 90% coverage and explicit review.
-No automatic stable release. No duplicate framework rules.
+Manual release workflow requires exact-SHA successful CI and an explicit
+review; stable also enforces 90% project-wide coverage. No stable tag or
+beta tag is created while the registry-rights review is unresolved.

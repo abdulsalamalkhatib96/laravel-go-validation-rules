@@ -192,6 +192,26 @@ func (r DecimalRule) Validate(ctx context.Context, f validation.Field) error {
 		if r.hasPrecision && (r.precision < 1 || r.precision > 1024) || r.hasScale && (r.scale < 0 || r.scale > 1024) || r.hasExact && (r.exact < 0 || r.exact > 1024) {
 			return false, ErrConfiguration
 		}
+		var minValue, maxValue *big.Rat
+		for i, bound := range []string{r.min, r.max} {
+			if bound == "" {
+				continue
+			}
+			value, _, _, valid := parseDecimal(bound)
+			if !valid {
+				return false, ErrConfiguration
+			}
+			if i == 0 {
+				minValue = value
+			} else {
+				maxValue = value
+			}
+		}
+		if minValue != nil && maxValue != nil && minValue.Cmp(maxValue) > 0 ||
+			r.hasExact && r.hasScale && r.exact > r.scale ||
+			r.hasExact && r.hasPrecision && r.exact > r.precision {
+			return false, ErrConfiguration
+		}
 		s, ok := decimalText(f)
 		if !ok {
 			return false, nil
@@ -225,21 +245,8 @@ func (r DecimalRule) Validate(ctx context.Context, f validation.Field) error {
 				return false, nil
 			}
 		}
-		for _, b := range []struct {
-			v   string
-			min bool
-		}{{r.min, true}, {r.max, false}} {
-			if b.v == "" {
-				continue
-			}
-			v, _, _, ok := parseDecimal(b.v)
-			if !ok {
-				return false, ErrConfiguration
-			}
-			cmp := n.Cmp(v)
-			if b.min && cmp < 0 || !b.min && cmp > 0 {
-				return false, nil
-			}
+		if minValue != nil && n.Cmp(minValue) < 0 || maxValue != nil && n.Cmp(maxValue) > 0 {
+			return false, nil
 		}
 		return true, nil
 	}).Message(r.message).Locale(r.locale).WithReplacements(map[string]string{

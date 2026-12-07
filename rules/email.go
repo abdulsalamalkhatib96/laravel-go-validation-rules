@@ -3,11 +3,10 @@ package rules
 import (
 	"context"
 	"net/mail"
-
-	"go.laravel.com/validation"
 	"slices"
 	"strings"
 
+	"go.laravel.com/validation"
 	"golang.org/x/net/idna"
 )
 
@@ -32,8 +31,16 @@ func BusinessEmail(domains ...string) DomainPolicy {
 func (r DomainPolicy) Message(s string) DomainPolicy { r.message = s; return r }
 func (r DomainPolicy) Locale(s string) DomainPolicy  { r.locale = s; return r }
 func (r DomainPolicy) Rule() Rule {
-	if len(r.domains) == 0 {
+	if len(r.domains) == 0 || len(r.domains) > 20000 {
 		return Rule{configErr: invalidConfig("email_domains")}
+	}
+	domains := make(map[string]bool, len(r.domains))
+	for _, domain := range r.domains {
+		d, err := idna.Lookup.ToASCII(strings.ToLower(domain))
+		if err != nil || !hostname(d, true) {
+			return Rule{configErr: invalidConfig("email_domains")}
+		}
+		domains[d] = true
 	}
 	return textRule("email_domain_policy", func(s string) bool {
 		if len(s) > 254 {
@@ -49,18 +56,20 @@ func (r DomainPolicy) Rule() Rule {
 		}
 		host := s[i+1:]
 		host, err = idna.Lookup.ToASCII(strings.ToLower(host))
-		if err != nil {
+		if err != nil || !hostname(host, true) {
 			return false
 		}
-		matched := false
-		for _, domain := range r.domains {
-			d, e := idna.Lookup.ToASCII(strings.ToLower(domain))
-			if e == nil && (host == d || strings.HasSuffix(host, "."+d)) {
-				matched = true
+		for {
+			if domains[host] {
+				return r.allow
+			}
+			_, tail, ok := strings.Cut(host, ".")
+			if !ok {
 				break
 			}
+			host = tail
 		}
-		return matched == r.allow
+		return !r.allow
 	}).Message(r.message).Locale(r.locale)
 }
 

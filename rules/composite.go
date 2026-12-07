@@ -209,7 +209,9 @@ func ordinaryRule(r validation.Rule) bool {
 	if _, ok := r.(interface{ UnwrapRules() []validation.Rule }); ok {
 		return false
 	}
-	if _, ok := r.(interface{ EachSpec() ([]validation.Rule, string, string) }); ok {
+	if _, ok := r.(interface {
+		EachSpec() ([]validation.Rule, string, string)
+	}); ok {
 		return false
 	}
 	if b, ok := r.(interface{ Bail() bool }); ok && b.Bail() {

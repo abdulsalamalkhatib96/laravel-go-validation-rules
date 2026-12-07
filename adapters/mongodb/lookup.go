@@ -39,8 +39,7 @@ func Lookup[K comparable](collection *mongo.Collection, column string, scope bso
 			return nil, rules.ErrConfiguration
 		}
 		for _, id := range ids {
-			v := reflect.ValueOf(id)
-			if !v.IsValid() || !v.Comparable() {
+			if !safeID(id) {
 				return nil, rules.ErrConfiguration
 			}
 		}
@@ -73,4 +72,22 @@ func Lookup[K comparable](collection *mongo.Collection, column string, scope bso
 		}
 		return out, cursor.Err()
 	}, nil
+}
+
+// Restrict IN operands to scalar identifiers. In particular BSON regex
+// values have query semantics even though they satisfy Go comparable.
+func safeID(id any) bool {
+	if _, ok := id.(bson.ObjectID); ok {
+		return true
+	}
+	v := reflect.ValueOf(id)
+	switch v.Kind() {
+	case reflect.String:
+		return v.Len() > 0 && v.Len() <= 1024
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return true
+	default:
+		return false
+	}
 }

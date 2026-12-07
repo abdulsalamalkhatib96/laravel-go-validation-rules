@@ -33,6 +33,9 @@ func modelsExist[K comparable](code string, lookup BatchLookup[K]) Rule {
 		ids := make([]K, 0, rv.Len())
 		wanted := map[K]bool{}
 		for i := 0; i < rv.Len(); i++ {
+			if err := ctx.Err(); err != nil {
+				return false, err
+			}
 			id, ok := rv.Index(i).Interface().(K)
 			if !ok || !reflect.ValueOf(id).IsValid() || !reflect.ValueOf(id).Comparable() {
 				return false, nil
@@ -76,7 +79,7 @@ func scopedModel[K comparable](name string, check ModelCheck[K]) Rule {
 			return false, ErrConfiguration
 		}
 		id, ok := f.Value.(K)
-		if !ok {
+		if !ok || !reflect.ValueOf(id).IsValid() || !reflect.ValueOf(id).Comparable() {
 			return false, nil
 		}
 		return check(ctx, id)

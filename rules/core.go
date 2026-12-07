@@ -20,11 +20,11 @@ var ErrConfiguration = errors.New("validation rules: invalid configuration")
 // Rule is an immutable builder. Its predicate is pure or explicitly
 // context-aware. Configuration errors and operational errors are not failures.
 type Rule struct {
-	code string
-	check func(context.Context, validation.Field) (bool, error)
-	message string
-	locale string
-	implicit bool
+	code      string
+	check     func(context.Context, validation.Field) (bool, error)
+	message   string
+	locale    string
+	implicit  bool
 	configErr error
 }
 
@@ -51,25 +51,39 @@ func text(f validation.Field) (string, bool) {
 }
 
 // Code is a stable namespaced validation failure identifier.
-func (r Rule) Code() string { return "extra_" + r.code }
+func (r Rule) Code() string          { return "extra_" + r.code }
 func (r Rule) Message(s string) Rule { r.message = s; return r }
-func (r Rule) Locale(s string) Rule { r.locale = s; return r }
-func (r Rule) Implicit() bool { return r.implicit }
+func (r Rule) Locale(s string) Rule  { r.locale = s; return r }
+func (r Rule) Implicit() bool        { return r.implicit }
 func (r Rule) Validate(ctx context.Context, f validation.Field) error {
-	if err := ctx.Err(); err != nil { return err }
-	if r.configErr != nil { return r.configErr }
-	if r.check == nil { return ErrConfiguration }
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if r.configErr != nil {
+		return r.configErr
+	}
+	if r.check == nil {
+		return ErrConfiguration
+	}
 	ok, err := r.check(ctx, f)
-	if err != nil { return err }
-	if err := ctx.Err(); err != nil { return err }
-	if ok { return nil }
-	if r.locale==""{r.locale=localeFrom(ctx)}
+	if err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if ok {
+		return nil
+	}
+	if r.locale == "" {
+		r.locale = localeFrom(ctx)
+	}
 	return r.failure()
 }
 func (r Rule) failure() *validation.Failure {
 	message := r.message
 	if message == "" {
-		message = defaultMessage(r.code,r.locale)
+		message = defaultMessage(r.code, r.locale)
 	}
 	return &validation.Failure{Rule: r.Code(), Message: message, Replace: map[string]string{"rule": r.code}}
 }
@@ -78,28 +92,41 @@ func invalidConfig(code string) error { return fmt.Errorf("%w: %s", ErrConfigura
 // CodeRule validates a registry code, never a country or currency name.
 // Strict casing is the default. Allow/Deny operate on canonical codes.
 type CodeRule struct {
-	code string
-	valid func(string) bool
-	allow, deny []string
-	fold bool
+	code            string
+	valid           func(string) bool
+	allow, deny     []string
+	fold            bool
 	message, locale string
 }
-func codeRule(code string, valid func(string) bool) CodeRule { return CodeRule{code:code,valid:valid} }
+
+func codeRule(code string, valid func(string) bool) CodeRule {
+	return CodeRule{code: code, valid: valid}
+}
 func (r CodeRule) Allow(codes ...string) CodeRule { r.allow = slices.Clone(codes); return r }
-func (r CodeRule) Deny(codes ...string) CodeRule { r.deny = slices.Clone(codes); return r }
-func (r CodeRule) CaseInsensitive() CodeRule { r.fold = true; return r }
-func (r CodeRule) Strict() CodeRule { r.fold = false; return r }
-func (r CodeRule) Message(s string) CodeRule { r.message=s; return r }
-func (r CodeRule) Locale(s string) CodeRule { r.locale=s; return r }
+func (r CodeRule) Deny(codes ...string) CodeRule  { r.deny = slices.Clone(codes); return r }
+func (r CodeRule) CaseInsensitive() CodeRule      { r.fold = true; return r }
+func (r CodeRule) Strict() CodeRule               { r.fold = false; return r }
+func (r CodeRule) Message(s string) CodeRule      { r.message = s; return r }
+func (r CodeRule) Locale(s string) CodeRule       { r.locale = s; return r }
 func (r CodeRule) Validate(ctx context.Context, f validation.Field) error {
-	if r.valid == nil { return ErrConfiguration }
+	if r.valid == nil {
+		return ErrConfiguration
+	}
 	return textRule(r.code, func(s string) bool {
-		if r.fold { s = strings.ToUpper(s) }
-		if !r.valid(s) { return false }
-		match := func(list []string) bool {
-			for _, item := range list { if s == item || (r.fold && strings.EqualFold(s,item)) { return true } }
+		if r.fold {
+			s = strings.ToUpper(s)
+		}
+		if !r.valid(s) {
 			return false
 		}
-		return (len(r.allow)==0 || match(r.allow)) && !match(r.deny)
-	}).Message(r.message).Locale(r.locale).Validate(ctx,f)
+		match := func(list []string) bool {
+			for _, item := range list {
+				if s == item || (r.fold && strings.EqualFold(s, item)) {
+					return true
+				}
+			}
+			return false
+		}
+		return (len(r.allow) == 0 || match(r.allow)) && !match(r.deny)
+	}).Message(r.message).Locale(r.locale).Validate(ctx, f)
 }

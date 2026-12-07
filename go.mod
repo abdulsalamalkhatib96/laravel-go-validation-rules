@@ -9,7 +9,7 @@ require (
 	go.laravel.com v0.2.0
 	go.mongodb.org/mongo-driver/v2 v2.10.1
 	golang.org/x/mod v0.42.0
-	golang.org/x/net v0.62.0
+	golang.org/x/net v0.63.0
 	golang.org/x/text v0.44.0
 )
 

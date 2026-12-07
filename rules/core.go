@@ -96,6 +96,7 @@ type CodeRule struct {
 	valid           func(string) bool
 	allow, deny     []string
 	fold            bool
+	custom          *CodeRegistry
 	message, locale string
 }
 
@@ -108,8 +109,14 @@ func (r CodeRule) CaseInsensitive() CodeRule      { r.fold = true; return r }
 func (r CodeRule) Strict() CodeRule               { r.fold = false; return r }
 func (r CodeRule) Message(s string) CodeRule      { r.message = s; return r }
 func (r CodeRule) Locale(s string) CodeRule       { r.locale = s; return r }
+// WithRegistry replaces the built-in membership table with an explicitly
+// versioned application registry. Code syntax remains enforced.
+func (r CodeRule) WithRegistry(registry CodeRegistry) CodeRule {
+	r.custom = &registry
+	return r
+}
 func (r CodeRule) Validate(ctx context.Context, f validation.Field) error {
-	if r.valid == nil {
+	if r.valid == nil || r.custom != nil && r.custom.version == "" {
 		return ErrConfiguration
 	}
 	return textRule(r.code, func(s string) bool {
@@ -121,7 +128,11 @@ func (r CodeRule) Validate(ctx context.Context, f validation.Field) error {
 		if r.fold {
 			s = strings.ToUpper(s)
 		}
-		if !r.valid(s) {
+		if r.custom != nil {
+			if !validCodeSyntax(r.code, s) || !r.custom.contains(s) {
+				return false
+			}
+		} else if !r.valid(s) {
 			return false
 		}
 		match := func(list []string) bool {

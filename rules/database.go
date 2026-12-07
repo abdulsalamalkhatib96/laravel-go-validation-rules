@@ -18,7 +18,11 @@ type BatchLookup[K comparable] func(context.Context, []K) ([]K, error)
 // ModelsExist validates all IDs in a typed list using one bounded lookup.
 // Duplicate inputs are deduplicated, not silently treated as missing rows.
 func ModelsExist[K comparable](lookup BatchLookup[K]) Rule {
-	return newRule("models_exist", func(ctx context.Context, f validation.Field) (bool, error) {
+	return modelsExist("models_exist", lookup)
+}
+
+func modelsExist[K comparable](code string, lookup BatchLookup[K]) Rule {
+	return newRule(code, func(ctx context.Context, f validation.Field) (bool, error) {
 		if lookup == nil {
 			return false, ErrConfiguration
 		}
@@ -54,7 +58,9 @@ func ModelsExist[K comparable](lookup BatchLookup[K]) Rule {
 		return len(wanted) == 0, nil
 	})
 }
-func ModelsBelongTo[K comparable](lookup BatchLookup[K]) Rule { return ModelsExist(lookup) }
+func ModelsBelongTo[K comparable](lookup BatchLookup[K]) Rule {
+	return modelsExist("models_belong_to", lookup)
+}
 
 type ModelCheck[K comparable] func(context.Context, K) (bool, error)
 
@@ -80,9 +86,15 @@ func scopedModel[K comparable](name string, check ModelCheck[K]) Rule {
 // Reuse native parameterized database checks. Column and table identifiers
 // must be static trusted application values; validation is not a unique index.
 func ScopedExists(table, column, scopeColumn string, scopeValue any) validation.Rule {
+	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || scopeValue == nil {
+		return Rule{configErr: ErrConfiguration}
+	}
 	return rule.Exists(table, column).Where(scopeColumn, scopeValue)
 }
 func ScopedUnique(table, column, scopeColumn string, scopeValue any) validation.Rule {
+	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || scopeValue == nil {
+		return Rule{configErr: ErrConfiguration}
+	}
 	return rule.Unique(table, column).Where(scopeColumn, scopeValue)
 }
 

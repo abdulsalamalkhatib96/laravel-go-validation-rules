@@ -127,14 +127,14 @@ type DecimalRule struct {
 }
 
 func Decimal() DecimalRule                               { return DecimalRule{code: "decimal"} }
-func DecimalScale(n int) DecimalRule                     { return Decimal().Scale(n) }
-func DecimalPrecision(n int) DecimalRule                 { return Decimal().Precision(n) }
+func DecimalScale(n int) DecimalRule                     { return DecimalRule{code: "decimal_scale", scale: n, hasScale: true} }
+func DecimalPrecision(n int) DecimalRule                 { return DecimalRule{code: "decimal_precision", precision: n, hasPrecision: true} }
 func MoneyAmount() DecimalRule                           { return DecimalRule{code: "money_amount", min: "0"} }
 func PositiveAmount() DecimalRule                        { return DecimalRule{code: "positive_amount"} }
-func NonNegativeAmount() DecimalRule                     { return MoneyAmount() }
+func NonNegativeAmount() DecimalRule                     { return DecimalRule{code: "non_negative_amount", min: "0"} }
 func Percentage() DecimalRule                            { return DecimalRule{code: "percentage", min: "0", max: "100"} }
 func ExchangeRate() DecimalRule                          { return DecimalRule{code: "exchange_rate"} }
-func CurrencyAmount(field string) DecimalRule            { return MoneyAmount().CurrencyField(field) }
+func CurrencyAmount(field string) DecimalRule            { return DecimalRule{code: "currency_amount", min: "0", currencyField: field} }
 func (r DecimalRule) Precision(n int) DecimalRule        { r.precision = n; r.hasPrecision = true; return r }
 func (r DecimalRule) Scale(n int) DecimalRule            { r.scale = n; r.hasScale = true; return r }
 func (r DecimalRule) ExactScale(n int) DecimalRule       { r.exact = n; r.hasExact = true; return r }
@@ -180,6 +180,9 @@ func parseDecimal(s string) (*big.Rat, int, int, bool) {
 }
 func (r DecimalRule) Validate(ctx context.Context, f validation.Field) error {
 	return newRule(r.code, func(_ context.Context, f validation.Field) (bool, error) {
+		if r.code == "" || r.code == "currency_amount" && r.currencyField == "" {
+			return false, ErrConfiguration
+		}
 		if r.hasPrecision && (r.precision < 1 || r.precision > 1024) || r.hasScale && (r.scale < 0 || r.scale > 1024) || r.hasExact && (r.exact < 0 || r.exact > 1024) {
 			return false, ErrConfiguration
 		}
@@ -200,7 +203,7 @@ func (r DecimalRule) Validate(ctx context.Context, f validation.Field) error {
 		if (r.code == "positive_amount" || r.code == "exchange_rate") && n.Sign() <= 0 {
 			return false, nil
 		}
-		if (r.code == "money_amount" || r.code == "percentage") && n.Sign() < 0 {
+		if (r.code == "money_amount" || r.code == "non_negative_amount" || r.code == "currency_amount" || r.code == "percentage") && n.Sign() < 0 {
 			return false, nil
 		}
 		if r.code == "percentage" && n.Cmp(big.NewRat(100, 1)) > 0 {

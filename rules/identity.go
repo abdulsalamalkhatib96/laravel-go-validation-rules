@@ -2,6 +2,7 @@ package rules
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -22,15 +23,34 @@ func meaningful(r rune) bool {
 // ZWNJ is accepted only between Arabic-script letters, with optional marks.
 // This is a configurable application policy, not proof of identity.
 func IsPersonName(s string) bool {
+	return scanName(s, NamePolicy{})
+}
+
+// NamePolicy restricts the default name grammar; zero values preserve it.
+// Scripts use Go Unicode script names. Common and inherited marks are
+// permitted only where the underlying name grammar permits them.
+type NamePolicy struct {
+	MaxRunes           int
+	Scripts            []string
+	RequireNFC         bool
+	DisallowZWNJ       bool
+	SinglePart         bool
+	AllowRepeatedSpace bool
+}
+
+func scanName(s string, policy NamePolicy) bool {
 	if len(s) > 1024 || !utf8.ValidString(s) || s == "" {
 		return false
 	}
 	rs := []rune(s)
+	if policy.MaxRunes > 0 && len(rs) > policy.MaxRunes || policy.RequireNFC && !norm.NFC.IsNormalString(s) {
+		return false
+	}
 	letter, seen := false, false
 	for i, r := range rs {
 		switch {
 		case r == 0x200C:
-			if !letter || i+1 >= len(rs) {
+			if policy.DisallowZWNJ || !letter || i+1 >= len(rs) {
 				return false
 			}
 			j := i - 1
@@ -51,7 +71,13 @@ func IsPersonName(s string) bool {
 				return false
 			}
 		case unicode.Is(unicode.Zs, r) || strings.ContainsRune("'’-‐‑‘·・֊", r):
-			if !letter || i == len(rs)-1 {
+			if policy.SinglePart || i == len(rs)-1 {
+				return false
+			}
+			if !letter && policy.AllowRepeatedSpace && i > 0 && unicode.Is(unicode.Zs, r) && unicode.Is(unicode.Zs, rs[i-1]) {
+				continue
+			}
+			if !letter {
 				return false
 			}
 			letter = false
@@ -61,9 +87,42 @@ func IsPersonName(s string) bool {
 	}
 	return seen && letter
 }
-func PersonName() Rule { return textRule("person_name", IsPersonName) }
-func GivenName() Rule  { return textRule("given_name", IsPersonName) }
-func FamilyName() Rule { return textRule("family_name", IsPersonName) }
+func PersonName(policies ...NamePolicy) Rule { return nameRule("person_name", policies) }
+func GivenName(policies ...NamePolicy) Rule  { return nameRule("given_name", policies) }
+func FamilyName(policies ...NamePolicy) Rule { return nameRule("family_name", policies) }
+
+func nameRule(code string, policies []NamePolicy) Rule {
+	if len(policies) > 1 {
+		return Rule{configErr: invalidConfig(code)}
+	}
+	if len(policies) == 0 {
+		return textRule(code, IsPersonName)
+	}
+	p := policies[0]
+	p.Scripts = slices.Clone(p.Scripts)
+	if p.MaxRunes < 0 || p.MaxRunes > 1024 {
+		return Rule{configErr: invalidConfig(code)}
+	}
+	tables := make([]*unicode.RangeTable, 0, len(p.Scripts))
+	for _, script := range p.Scripts {
+		table, ok := unicode.Scripts[script]
+		if !ok {
+			return Rule{configErr: invalidConfig(code)}
+		}
+		tables = append(tables, table)
+	}
+	return textRule(code, func(s string) bool {
+		if !scanName(s, p) {
+			return false
+		}
+		for _, r := range s {
+			if len(tables) > 0 && meaningful(r) && !unicode.IsOneOf(tables, r) {
+				return false
+			}
+		}
+		return true
+	})
+}
 func ValidUTF8() Rule {
 	return newRule("valid_utf8", func(_ context.Context, f validation.Field) (bool, error) {
 		_, ok := text(f)

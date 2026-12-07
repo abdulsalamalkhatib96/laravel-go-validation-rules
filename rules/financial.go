@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -241,7 +242,9 @@ func (r DecimalRule) Validate(ctx context.Context, f validation.Field) error {
 			}
 		}
 		return true, nil
-	}).Message(r.message).Locale(r.locale).Validate(ctx, f)
+	}).Message(r.message).Locale(r.locale).WithReplacements(map[string]string{
+		"min": r.min, "max": r.max, "precision": strconv.Itoa(r.precision), "scale": strconv.Itoa(r.scale),
+	}).Validate(ctx, f)
 }
 
 // BankAccountNumber delegates domestic account validation to trusted country

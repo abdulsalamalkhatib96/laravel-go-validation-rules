@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 
 	"go.laravel.com/validation"
@@ -22,7 +23,7 @@ func compose(mode string, children ...validation.Rule) Rule {
 		}
 		passes := 0
 		for _, child := range children {
-			if child == nil {
+			if !ordinaryRule(child) {
 				return false, ErrConfiguration
 			}
 			if err := ctx.Err(); err != nil {
@@ -105,7 +106,7 @@ func (r DelimitedRule) Validate(ctx context.Context, f validation.Field) error {
 			seen[item] = true
 			childField := validation.Field{Path: fmt.Sprintf("%s.%d", f.Path, i), Value: item, Present: true}
 			for _, child := range r.children {
-				if child == nil {
+				if !ordinaryRule(child) {
 					return false, ErrConfiguration
 				}
 				err := child.Validate(ctx, childField)
@@ -119,7 +120,9 @@ func (r DelimitedRule) Validate(ctx context.Context, f validation.Field) error {
 			}
 		}
 		return valid, nil
-	}).Message(r.message).Locale(r.locale).Validate(ctx, f)
+	}).Message(r.message).Locale(r.locale).WithReplacements(map[string]string{
+		"min": strconv.Itoa(r.min), "max": strconv.Itoa(r.max), "separator": r.separator,
+	}).Validate(ctx, f)
 }
 
 // UniqueBy accepts a typed slice and a pure key extractor. A missing key fails.
@@ -187,4 +190,30 @@ func MutuallyExclusive(paths ...string) Rule {
 }
 func RequiredTogether(paths ...string) Rule {
 	return siblingPresence("required_together", true, paths...)
+}
+
+// ordinaryRule rejects native metadata-only wrappers that cannot be invoked
+// as independent field validators. Pointer-based rules still need native
+// resolution; the caller is responsible for using standalone rules.
+func ordinaryRule(r validation.Rule) bool {
+	if r == nil {
+		return false
+	}
+	v := reflect.ValueOf(r)
+	switch v.Kind() {
+	case reflect.Pointer, reflect.Interface, reflect.Func, reflect.Map, reflect.Slice:
+		if v.IsNil() {
+			return false
+		}
+	}
+	if _, ok := r.(interface{ UnwrapRules() []validation.Rule }); ok {
+		return false
+	}
+	if _, ok := r.(interface{ EachSpec() ([]validation.Rule, string, string) }); ok {
+		return false
+	}
+	if b, ok := r.(interface{ Bail() bool }); ok && b.Bail() {
+		return false
+	}
+	return true
 }

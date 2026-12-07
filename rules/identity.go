@@ -12,7 +12,7 @@ import (
 )
 
 func invisible(r rune) bool {
-	return unicode.Is(unicode.Cf, r) || unicode.Is(unicode.Other_Default_Ignorable_Code_Point, r) || r >= 0xFE00 && r <= 0xFE0F || r >= 0xE0100 && r <= 0xE01EF || r == 0x034F
+	return unicode.Is(unicode.Cf, r) || unicode.Is(unicode.Other_Default_Ignorable_Code_Point, r) || unicode.Is(unicode.Variation_Selector, r) || r == 0x034F
 }
 func bidi(r rune) bool { return unicode.Is(unicode.Bidi_Control, r) }
 func meaningful(r rune) bool {
@@ -63,6 +63,13 @@ func scanName(s string, policy NamePolicy) bool {
 			letter = false
 		case invisible(r) || unicode.IsControl(r) || bidi(r):
 			return false
+		case r == 0x02BB || r == 0x02BC:
+			// Orthographic modifier letters, including leading Hawaiian okina.
+			// They cannot constitute a name or form repeated separators.
+			if i+1 >= len(rs) || !meaningful(rs[i+1]) || i > 0 && !letter {
+				return false
+			}
+			letter = false
 		case meaningful(r):
 			letter = true
 			seen = true

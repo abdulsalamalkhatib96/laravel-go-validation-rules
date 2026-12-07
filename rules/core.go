@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"reflect"
 	"slices"
 	"strings"
@@ -26,6 +27,7 @@ type Rule struct {
 	locale    string
 	implicit  bool
 	configErr error
+	replace   map[string]string
 }
 
 var _ validation.Rule = Rule{}
@@ -55,6 +57,13 @@ func (r Rule) Code() string          { return "extra_" + r.code }
 func (r Rule) Message(s string) Rule { r.message = s; return r }
 func (r Rule) Locale(s string) Rule  { r.locale = s; return r }
 func (r Rule) Implicit() bool        { return r.implicit }
+
+// WithReplacements supplies additional message placeholders. A copy of the
+// map is retained; it must contain only non-sensitive policy metadata.
+func (r Rule) WithReplacements(values map[string]string) Rule {
+	r.replace = maps.Clone(values)
+	return r
+}
 func (r Rule) Validate(ctx context.Context, f validation.Field) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -85,7 +94,12 @@ func (r Rule) failure() *validation.Failure {
 	if message == "" {
 		message = defaultMessage(r.code, r.locale)
 	}
-	return &validation.Failure{Rule: r.Code(), Message: message, Replace: map[string]string{"rule": r.code}}
+	values := maps.Clone(r.replace)
+	if values == nil {
+		values = make(map[string]string)
+	}
+	values["rule"] = r.code
+	return &validation.Failure{Rule: r.Code(), Message: message, Replace: values}
 }
 func invalidConfig(code string) error { return fmt.Errorf("%w: %s", ErrConfiguration, code) }
 

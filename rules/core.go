@@ -113,6 +113,11 @@ func (r CodeRule) Validate(ctx context.Context, f validation.Field) error {
 		return ErrConfiguration
 	}
 	return textRule(r.code, func(s string) bool {
+		for _, c := range s {
+			if c > 127 {
+				return false
+			}
+		}
 		if r.fold {
 			s = strings.ToUpper(s)
 		}

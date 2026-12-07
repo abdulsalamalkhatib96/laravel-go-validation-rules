@@ -200,6 +200,12 @@ func (r DecimalRule) Validate(ctx context.Context, f validation.Field) error {
 		if (r.code == "positive_amount" || r.code == "exchange_rate") && n.Sign() <= 0 {
 			return false, nil
 		}
+		if (r.code == "money_amount" || r.code == "percentage") && n.Sign() < 0 {
+			return false, nil
+		}
+		if r.code == "percentage" && n.Cmp(big.NewRat(100, 1)) > 0 {
+			return false, nil
+		}
 		if r.currencyField != "" {
 			c, ok := text(f.Other(r.currencyField))
 			if !ok || !registry.Currency(c) {

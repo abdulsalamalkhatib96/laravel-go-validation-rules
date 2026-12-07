@@ -23,6 +23,10 @@ func DateRange(min, max time.Time) Rule {
 	})
 }
 func dateValue(f validation.Field) (time.Time, bool) {
+	return dateValueIn(f, time.UTC)
+}
+
+func dateValueIn(f validation.Field, loc *time.Location) (time.Time, bool) {
 	if d, ok := f.Value.(time.Time); ok {
 		return d, true
 	}
@@ -30,7 +34,7 @@ func dateValue(f validation.Field) (time.Time, bool) {
 	if len(s) > 64 {
 		return time.Time{}, false
 	}
-	d, e := time.Parse(time.DateOnly, s)
+	d, e := time.ParseInLocation(time.DateOnly, s, loc)
 	if e != nil {
 		d, e = time.Parse(time.RFC3339, s)
 	}
@@ -44,11 +48,11 @@ func Age(min, max int, now func() time.Time) Rule {
 		if min < 0 || max < min || max > 150 {
 			return false, ErrConfiguration
 		}
-		d, ok := dateValue(f)
+		n := now()
+		d, ok := dateValueIn(f, n.Location())
 		if !ok {
 			return false, nil
 		}
-		n := now()
 		d = d.In(n.Location())
 		if d.After(n) {
 			return false, nil
@@ -66,7 +70,7 @@ func WorkingDay(location *time.Location, days ...time.Weekday) Rule {
 		if location == nil || len(days) == 0 {
 			return false, ErrConfiguration
 		}
-		d, ok := dateValue(f)
+		d, ok := dateValueIn(f, location)
 		return ok && slices.Contains(days, d.In(location).Weekday()), nil
 	})
 }
@@ -77,9 +81,17 @@ func BusinessHours(location *time.Location, start, end int) Rule {
 		if location == nil || start < 0 || end > 1440 || start >= end {
 			return false, ErrConfiguration
 		}
-		d, ok := dateValue(f)
+		d, ok := f.Value.(time.Time)
 		if !ok {
-			return false, nil
+			s := f.String()
+			if len(s) > 64 {
+				return false, nil
+			}
+			var err error
+			d, err = time.Parse(time.RFC3339, s)
+			if err != nil {
+				return false, nil
+			}
 		}
 		d = d.In(location)
 		m := d.Hour()*60 + d.Minute()

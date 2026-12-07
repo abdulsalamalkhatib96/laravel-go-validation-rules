@@ -142,7 +142,7 @@ func UniqueBy[T any, K comparable](key func(T) (K, bool)) Rule {
 				return false, nil
 			}
 			k, ok := key(v)
-			if !ok || seen[k] {
+			if !ok || !reflect.ValueOf(k).IsValid() || !reflect.ValueOf(k).Comparable() || seen[k] {
 				return false, nil
 			}
 			seen[k] = true
@@ -160,11 +160,16 @@ func siblingPresence(code string, together bool, paths ...string) Rule {
 		if f.Present && !f.Empty() {
 			count++
 		}
+		seen := make(map[string]bool, len(paths))
 		for _, path := range paths {
-			if path == "" || path == f.Path {
+			if path == "" || seen[path] {
 				return false, ErrConfiguration
 			}
+			seen[path] = true
 			other := f.Other(path)
+			if other.Path == f.Path {
+				return false, ErrConfiguration
+			}
 			if other.Present && !other.Empty() {
 				count++
 			}

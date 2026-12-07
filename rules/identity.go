@@ -66,8 +66,8 @@ func GivenName() Rule  { return textRule("given_name", IsPersonName) }
 func FamilyName() Rule { return textRule("family_name", IsPersonName) }
 func ValidUTF8() Rule {
 	return newRule("valid_utf8", func(_ context.Context, f validation.Field) (bool, error) {
-		s, ok := f.Value.(string)
-		return ok && len(s) <= MaxInputBytes && utf8.ValidString(s), nil
+		_, ok := text(f)
+		return ok, nil
 	})
 }
 func NoInvisibleCharacters() Rule {

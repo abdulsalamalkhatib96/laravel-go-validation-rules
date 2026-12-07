@@ -6,7 +6,6 @@ import (
 	"os"
 	"slices"
 	"testing"
-
 )
 
 // TestSubdivisionReference compares the pinned library against a separately
@@ -55,6 +54,6 @@ func TestSubdivisionReference(t *testing.T) {
 	slices.Sort(obsolete)
 	fmt.Printf("reference=%d missing=%d extra=%d\n", len(reference), len(missing), len(obsolete))
 	if len(missing)+len(obsolete) > 0 {
-		t.Logf("secondary reference differs; missing=%v extra=%v", missing, obsolete)
+		t.Errorf("registry review required; missing=%v extra=%v", missing, obsolete)
 	}
 }

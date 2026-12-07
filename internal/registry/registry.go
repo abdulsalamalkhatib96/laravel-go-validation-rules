@@ -78,4 +78,14 @@ func CurrencyMinorUnits(code string) (int, bool) {
 	return record.units, ok && record.units >= 0
 }
 
-var subdivisions = strings.Fields(subdivisionCodes)
+// These ISO-style assignments are deprecated as CLDR locale subdivisions,
+// but remain in the independently checked Debian iso-codes v4.20.1 dataset.
+// They refer to territories also represented by region codes. Do not import
+// every CLDR deprecated code: most are historical assignments.
+const subdivisionISOOverlay = "FI-01 FR-BL FR-CP FR-MF FR-NC FR-PF FR-PM FR-TF FR-WF NL-AW NL-CW NL-SX SH-TA US-AS US-GU US-MP US-PR US-UM US-VI"
+
+var subdivisions = func() []string {
+	codes := append(strings.Fields(subdivisionCodes), strings.Fields(subdivisionISOOverlay)...)
+	slices.Sort(codes)
+	return codes
+}()

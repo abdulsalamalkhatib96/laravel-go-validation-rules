@@ -1,7 +1,7 @@
 # Contracts and data provenance
 
 Country alpha-2 uses a fixed assigned-code list; alpha-3 and numeric use pinned github.com/biter777/countries v1.7.5 (BSD-2-Clause). Currency uses a separate ISO 4217 List One snapshot (see registries.md).
-Subdivision membership uses the CLDR release-49 regular validity snapshot; it is not a live authoritative ISO registry. See registries.md.
+Subdivision membership uses the CLDR release-49 regular validity snapshot plus 19 explicitly reviewed territory assignments; it is not a live authoritative ISO registry. See registries.md.
 Language and locale use x/text tables; calling codes and phones use
 nyaruka/phonenumbers/v2 v2.1.0. Phone format accepts only ASCII digits and
 ordinary formatting punctuation; international plus prefix is required

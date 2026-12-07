@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       confirm:
-        description: Manual scope, security and registry review completed
+        description: Manual scope, security, registry and data-rights review completed
         required: true
         type: boolean
 permissions:
@@ -54,6 +54,17 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$REVIEWED_SHA&status=success&branch=main" --jq '.total_count' | grep -E '^[1-9][0-9]*$'
+          curl --fail --show-error --silent --location --max-time 60 --max-filesize 2097152 'https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml' -o /tmp/list-one.xml
+          go run scripts/currency-registry.go /tmp/list-one.xml >/tmp/currency_data.go
+          gofmt -w /tmp/currency_data.go
+          sed -n '/^const CurrencyVersion/,$p' internal/registry/currency_data.go >/tmp/current
+          sed -n '/^const CurrencyVersion/,$p' /tmp/currency_data.go >/tmp/upstream
+          diff -u /tmp/current /tmp/upstream
+          curl --fail --show-error --silent --location --max-time 60 --max-filesize 2097152 'https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/validity/subdivision.xml' -o /tmp/cldr-subdivision.xml
+          python3 scripts/subdivision-registry.py /tmp/cldr-subdivision.xml >/tmp/subdivision_data.go
+          diff -u internal/registry/subdivision_data.go /tmp/subdivision_data.go
+          curl --fail --show-error --silent --location --max-time 60 --max-filesize 8388608 'https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/v4.20.1/data/iso_3166-2.json' -o /tmp/iso_3166-2.json
+          ISO_SUBDIVISIONS_REFERENCE=/tmp/iso_3166-2.json go test ./internal/registry -run '^TestSubdivisionReference$'
           go test -race -coverpkg=./... -coverprofile=coverage.out ./...
           go tool cover -func=coverage.out | tee coverage.txt
           if [[ "$VERSION" == v1.* ]]; then

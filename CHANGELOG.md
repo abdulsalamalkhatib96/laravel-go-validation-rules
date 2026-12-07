@@ -19,3 +19,5 @@ typed database callback adapters. Initial CI and tests. No stable release.
 
 - Replace outdated subdivision membership with licensed CLDR release-49 regular validity; document differences from ISO and retain custom registry support.
 - Prior CI passed with 93.2% statement coverage and no vulnerabilities reported by govulncheck.
+
+- Reconcile 19 territory assignments categorized as deprecated for CLDR locales but retained in Debian iso-codes; require exact reference equality instead of suppressing differences.

@@ -58,4 +58,4 @@ Money bounds, percentage, port, latitude and longitude constraints cannot
 be widened using custom min/max or scale. Contradictory decimal
 configuration returns ErrConfiguration.
 
-SubdivisionCode defaults to the licensed CLDR release-49 regular snapshot restricted to assigned ISO countries. It validates that snapshot, not live ISO 3166-2. Use WithRegistry for a reviewed application-specific ISO table.
+SubdivisionCode defaults to the licensed CLDR release-49 regular snapshot plus 19 documented ISO-style territory assignments, checked against Debian iso-codes v4.20.1. It validates the pinned snapshot, not live ISO 3166-2. Use WithRegistry for a reviewed application-specific ISO table.

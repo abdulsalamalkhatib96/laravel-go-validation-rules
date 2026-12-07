@@ -6,7 +6,7 @@ import (
 )
 
 func TestSubdivisionSnapshot(t *testing.T) {
-	if len(subdivisions) != 5027 || !slices.IsSorted(subdivisions) {
+	if len(subdivisions) != 5046 || !slices.IsSorted(subdivisions) {
 		t.Fatal("invalid subdivision snapshot")
 	}
 	for i, code := range subdivisions {
@@ -14,7 +14,7 @@ func TestSubdivisionSnapshot(t *testing.T) {
 			t.Fatalf("invalid or duplicate subdivision: %s", code)
 		}
 	}
-	for _, code := range []string{"AE-DU", "AR-F", "EE-130", "ZA-GP", "GB-BCP"} {
+	for _, code := range []string{"AE-DU", "AR-F", "EE-130", "ZA-GP", "GB-BCP", "FI-01", "FR-PF", "US-PR", "NL-AW"} {
 		if !Subdivision(code) {
 			t.Errorf("missing current snapshot code: %s", code)
 		}

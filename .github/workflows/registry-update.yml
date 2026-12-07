@@ -47,7 +47,7 @@ jobs:
           python3 scripts/subdivision-registry.py /tmp/cldr-subdivision.xml >/tmp/subdivision_data.go
           diff -u internal/registry/subdivision_data.go /tmp/subdivision_data.go
           go test ./internal/registry
-      - name: Report independent differences against Debian iso-codes
+      - name: Verify exact membership against Debian iso-codes
         run: |
           curl --fail --show-error --silent --location --max-time 60 --max-filesize 8388608 'https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/v4.20.1/data/iso_3166-2.json' -o /tmp/iso_3166-2.json
           sha256sum /tmp/iso_3166-2.json

@@ -54,7 +54,7 @@ func TestRegistryAndNamePolicies(t *testing.T) {
 func TestAdditionalRules(t *testing.T) {
 	clock := func() time.Time { return time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC) }
 	for _, c := range []struct {
-		r validation.Rule
+		r       validation.Rule
 		yes, no any
 	}{
 		{GivenName(), "Ali", "a1"},

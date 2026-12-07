@@ -3,7 +3,9 @@ package rules
 import (
 	"context"
 	"reflect"
+	"regexp"
 
+	"go.laravel.com/db"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 )
@@ -21,10 +23,10 @@ func ModelsExist[K comparable](lookup BatchLookup[K])Rule{
 		rv:=reflect.ValueOf(f.Value)
 		if !rv.IsValid()||rv.Kind()!=reflect.Slice&&rv.Kind()!=reflect.Array||rv.Len()>1000||rv.Len()==0{return false,nil}
 		ids:=make([]K,0,rv.Len());wanted:=map[K]bool{}
-		for i:=0;i<rv.Len();i++{id,ok:=rv.Index(i).Interface().(K);if !ok{return false,nil};if !wanted[id]{ids=append(ids,id);wanted[id]=true}}
+		for i:=0;i<rv.Len();i++{id,ok:=rv.Index(i).Interface().(K);if !ok||!reflect.ValueOf(id).IsValid()||!reflect.ValueOf(id).Comparable(){return false,nil};if !wanted[id]{ids=append(ids,id);wanted[id]=true}}
 		found,err:=lookup(ctx,ids);if err!=nil{return false,err}
 		if len(found)>1000{return false,ErrConfiguration}
-		for _,id:=range found{delete(wanted,id)}
+		for _,id:=range found{if !reflect.ValueOf(id).IsValid()||!reflect.ValueOf(id).Comparable(){return false,ErrConfiguration};delete(wanted,id)}
 		return len(wanted)==0,nil
 	})
 }
@@ -45,3 +47,13 @@ func ScopedExists(table,column,scopeColumn string,scopeValue any)validation.Rule
 func ScopedUnique(table,column,scopeColumn string,scopeValue any)validation.Rule{
 	return rule.Unique(table,column).Where(scopeColumn,scopeValue)
 }
+
+// SQLBatchLookup uses native parameterized WhereIn and a mandatory grouped
+// scope. Scope and identifiers must be trusted application configuration.
+func SQLBatchLookup[K comparable](table,column string, scope func(*db.Query)*db.Query) BatchLookup[K] {
+	return func(ctx context.Context,ids []K)([]K,error){
+		if !sqlIdentifier.MatchString(table)||!sqlIdentifier.MatchString(column)||scope==nil||len(ids)==0||len(ids)>1000{return nil,ErrConfiguration}
+		return db.Table(table).WhereIn(column,ids).WhereGroup(scope).Pluck[K](ctx,column)
+	}
+}
+var sqlIdentifier=regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)

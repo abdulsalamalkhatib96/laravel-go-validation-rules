@@ -31,8 +31,7 @@ func (f *StorePlayer) Rules() validation.Rules {
 Use the native Required/Present rules for missing or blank input. The
 framework skips non-implicit rules for blank fields. Custom errors return
 validation.Failure; cancellation, configuration and database errors propagate.
-Builders are copied, slice/map inputs are cloned. Use .Message or .Locale("ar")
-on supported builders. Native rule messages and field labels remain available.
+Builders are copied, slice/map inputs are cloned. Use .Message or .Locale("ar") on supported builders, WithLocale(ctx,"ar") for request-scoped default, or Localized(rule,resolver) for application translations. Native rule messages and field labels remain available.
 No remote calls are made by format validators.
 
 ## Rules
@@ -40,10 +39,10 @@ No remote calls are made by format validators.
 - Geography: CountryCode, CountryCodeAlpha3, CountryNumericCode, SubdivisionCode, CurrencyCode, CurrencyNumericCode, LanguageCode, LocaleCode, DialCode.
 - Identity: PersonName, GivenName, FamilyName, Username, PhoneNumber, MobileNumber, LandlineNumber, E164, PhoneCountryMatch, PhoneDialCodeMatch, DisposableEmail, BusinessEmail.
 - Unicode: ValidUTF8, NoInvisibleCharacters, NoControlCharacters, NoBidiControls, UnicodeNormalized, AllowedScripts, NoWhitespace.
-- Finance: IBAN, IBANCountry, BIC, CreditCardNumber, CardExpiryDate, CVV, Decimal, DecimalScale, DecimalPrecision, MoneyAmount, PositiveAmount, NonNegativeAmount, CurrencyAmount, Percentage, ExchangeRate, LEI, ISIN.
+- Finance: IBAN, IBANCountry, BIC, BankAccountNumber (explicit country policy), CreditCardNumber, CardExpiryDate, CVV, Decimal, DecimalScale, DecimalPrecision, MoneyAmount, PositiveAmount, NonNegativeAmount, CurrencyAmount, Percentage, ExchangeRate, LEI, ISIN.
 - Formats: ISBN10/13, ISSN, EAN8/13, UPC, GTIN, CIDR, PrivateIP, PublicIP, DomainName, Hostname, PortNumber, RGBColor, Base64URL, SemanticVersion, Latitude, Longitude, GeoCoordinates.
 - Business: Delimited, OneOfRules, AllOfRules, ExactlyOneOfRules, NoneOfRules, UniqueBy, DateRange, Age, WorkingDay, BusinessHours, CountryCurrencyMatch, MutuallyExclusive, RequiredTogether, FileChecksum.
-- Database: ModelsExist/ModelsBelongTo (typed batch callbacks), ModelOwnedBy, AuthorizedModel, ScopedExists and ScopedUnique (native database rules).
+- Database: ModelsExist/ModelsBelongTo (typed batch callbacks and native SQLBatchLookup), ModelOwnedBy, AuthorizedModel, ScopedExists and ScopedUnique (native database rules).
 
 Reuse framework MACAddress, HexColor, Base64, Timezone, Required, Each, When,
 Exists, Unique, etc. We deliberately do not duplicate equivalent checks.

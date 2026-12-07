@@ -11,7 +11,7 @@ unless default region or sibling country is given. Mobile/landline reject
 ambiguous FIXED_LINE_OR_MOBILE. Phone validity does not prove ownership.
 
 IBAN delegates to bowerbird-si/laravel-go-iban v0.1.0 (MIT); strict electronic
-or its formatted parser. National checksums are not separately enforced.
+or its formatted parser. NationalChecksum(requireSupported) enables upstream national algorithms, optionally rejecting unsupported countries. Domestic account validation requires an explicit country policy.
 Card number checks length and Luhn only, not scheme, account or ownership.
 Decimal checks original exact decimal text, integral or native numeric.Decimal
 values and rejects float fields. Scale is max fractional digits, ExactScale
@@ -39,7 +39,6 @@ application logic. FileChecksum is SHA-256, bounded streaming; a blocking file
 reader must itself support interruption.
 
 Database callbacks must enforce tenant scope, soft-delete and ownership,
-with parameterized queries and cancellation. No ORM abstraction or automatic
-MongoDB integration. ScopedExists/Unique delegate to native rules. Unique
+with parameterized queries and cancellation. SQLBatchLookup uses Laravel's parameterized WhereIn and mandatory grouped scope; custom callbacks can use MongoDB. No ORM abstraction or automatic MongoDB integration. ScopedExists/Unique delegate to native rules. Unique
 validation cannot prevent races; use database unique indexes. Authorization
 must still be enforced independently.

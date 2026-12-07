@@ -19,12 +19,16 @@ import (
 
 type IBANRule struct {
 	strict bool
+	national bool
+	requireNational bool
 	countries []string
 	message,locale string
 }
 func IBAN() IBANRule{return IBANRule{}}
 func IBANCountry(codes ...string) IBANRule{return IBAN().Countries(codes...)}
 func (r IBANRule) Strict()IBANRule{r.strict=true;return r}
+// NationalChecksum optionally requires a supported national checksum algorithm.
+func (r IBANRule) NationalChecksum(requireSupported bool)IBANRule{r.national=true;r.requireNational=requireSupported;return r}
 func (r IBANRule) Countries(codes ...string)IBANRule{r.countries=slices.Clone(codes);return r}
 func (r IBANRule) Message(s string)IBANRule{r.message=s;return r}
 func (r IBANRule) Locale(s string)IBANRule{r.locale=s;return r}
@@ -33,7 +37,9 @@ func (r IBANRule) Validate(ctx context.Context,f validation.Field)error{
 		if len(s)>1024{return false}
 		var v iban.IBAN;var err error
 		if r.strict{v,err=iban.ParseStrict(s)}else{v,err=iban.Parse(s)}
-		return err==nil&&(len(r.countries)==0||slices.Contains(r.countries,v.CountryCode()))
+		if err!=nil||len(r.countries)>0&&!slices.Contains(r.countries,v.CountryCode()){return false}
+		if r.national{status:=v.VerifyNationalChecksum();if status==iban.NationalChecksumInvalid||r.requireNational&&status!=iban.NationalChecksumValid{return false}}
+		return true
 	}).Message(r.message).Locale(r.locale).Validate(ctx,f)
 }
 var bicPattern=regexp.MustCompile(`^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$`)
@@ -92,8 +98,11 @@ func parseDecimal(s string)(*big.Rat,int,int,bool){
 	x:=strings.TrimPrefix(s,"-")
 	left,right,has:=strings.Cut(x,".")
 	if !registry.Digits(left)||has&&!registry.Digits(right){return nil,0,0,false}
-	n,ok:=new(big.Rat).SetString(s)
-	return n,len(strings.TrimLeft(left,"0"))+len(right),len(right),ok
+	n,ok:=new(big.Int).SetString(left+right,10)
+	if !ok{return nil,0,0,false}
+	if strings.HasPrefix(s,"-"){n.Neg(n)}
+	den:=new(big.Int).Exp(big.NewInt(10),big.NewInt(int64(len(right))),nil)
+	return new(big.Rat).SetFrac(n,den),len(strings.TrimLeft(left,"0"))+len(right),len(right),true
 }
 func (r DecimalRule) Validate(ctx context.Context,f validation.Field)error{
 	return newRule(r.code,func(_ context.Context,f validation.Field)(bool,error){
@@ -113,4 +122,17 @@ func (r DecimalRule) Validate(ctx context.Context,f validation.Field)error{
 		}
 		return true,nil
 	}).Message(r.message).Locale(r.locale).Validate(ctx,f)
+}
+
+// BankAccountNumber delegates domestic account validation to trusted country
+// policies. Unsupported countries fail closed.
+func BankAccountNumber(countryField string, policies map[string]func(string)bool) Rule {
+	copyMap:=make(map[string]func(string)bool,len(policies))
+	for k,v:=range policies{copyMap[k]=v}
+	return newRule("bank_account_number",func(_ context.Context,f validation.Field)(bool,error){
+		if countryField==""||len(copyMap)==0{return false,ErrConfiguration}
+		c,ok:=text(f.Other(countryField));if !ok||!registry.Country(c){return false,nil}
+		policy,ok:=copyMap[c];if !ok{return false,nil};if policy==nil{return false,ErrConfiguration}
+		s,ok:=text(f);return ok&&len(s)<=128&&policy(s),nil
+	})
 }

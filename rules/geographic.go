@@ -21,8 +21,8 @@ func LanguageCode() Rule {
 	return textRule("language_code",func(s string)bool{
 		if len(s)<2||len(s)>3 || s!=strings.ToLower(s) {return false}
 		for _,r:=range s {if r<'a'||r>'z'{return false}}
-		_,err:=language.ParseBase(s)
-		return err==nil && s!="und" && s!="mul" && s!="zxx"
+		b,err:=language.ParseBase(s)
+		return err==nil && !b.IsPrivateUse() && s!="und" && s!="mul" && s!="zxx"
 	})
 }
 // LocaleCode checks a BCP47 tag using the pinned x/text registry.

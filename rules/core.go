@@ -63,15 +63,13 @@ func (r Rule) Validate(ctx context.Context, f validation.Field) error {
 	if err != nil { return err }
 	if err := ctx.Err(); err != nil { return err }
 	if ok { return nil }
+	if r.locale==""{r.locale=localeFrom(ctx)}
 	return r.failure()
 }
 func (r Rule) failure() *validation.Failure {
 	message := r.message
 	if message == "" {
-		message = "The :attribute field does not satisfy " + strings.ReplaceAll(r.code, "_", " ") + " validation."
-		if strings.EqualFold(r.locale, "ar") || strings.HasPrefix(strings.ToLower(r.locale), "ar-") {
-			message = "حقل :attribute غير صالح وفق قاعدة :rule."
-		}
+		message = defaultMessage(r.code,r.locale)
 	}
 	return &validation.Failure{Rule: r.Code(), Message: message, Replace: map[string]string{"rule": r.code}}
 }

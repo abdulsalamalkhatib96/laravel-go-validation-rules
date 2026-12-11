@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: '1.27.5'
           cache: false
       - name: Verify dependencies
         run: |
@@ -38,6 +38,7 @@ jobs:
       - run: go test ./rules -run '^$' -fuzz '^FuzzDecimal$' -fuzztime 5s
       - run: go test ./rules -run '^$' -fuzz '^FuzzIBAN$' -fuzztime 5s
       - run: go test ./rules -run '^$' -fuzz '^FuzzDelimited$' -fuzztime 5s
+      - run: go test ./rules -run '^$' -fuzz '^FuzzFormatValidation$' -fuzztime 5s
       - name: Formatting
         run: |
           gofmt -d .
@@ -50,7 +51,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: '1.27.5'
           cache: false
       - run: bash scripts/verify-registries.sh
   publish-first-beta:

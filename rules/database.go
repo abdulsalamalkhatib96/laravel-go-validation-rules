@@ -52,13 +52,21 @@ func modelsExist[K comparable](code string, lookup BatchLookup[K]) Rule {
 		if len(found) > 1000 {
 			return false, ErrConfiguration
 		}
+		remaining := len(wanted)
 		for _, id := range found {
 			if !reflect.ValueOf(id).IsValid() || !reflect.ValueOf(id).Comparable() {
 				return false, ErrConfiguration
 			}
-			delete(wanted, id)
+			missing, requested := wanted[id]
+			if !requested {
+				return false, ErrConfiguration
+			}
+			if missing {
+				wanted[id] = false
+				remaining--
+			}
 		}
-		return len(wanted) == 0, nil
+		return remaining == 0, nil
 	})
 }
 func ModelsBelongTo[K comparable](lookup BatchLookup[K]) Rule {

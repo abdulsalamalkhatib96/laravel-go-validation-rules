@@ -4,17 +4,17 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/abdulsalamalkhatib96/laravel-go-validation-rules.svg)](https://pkg.go.dev/github.com/abdulsalamalkhatib96/laravel-go-validation-rules/rules)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Independent native validation extensions for Laravel Go. First public beta
-v0.9.0; API may change before v1.0. Go 1.27, Laravel Go v0.2.0. No new
+Independent native validation extensions for Laravel Go. Public beta
+v0.9.1; API may change before v1.0. Go 1.27, Laravel Go v0.2.0. No new
 validation engine or mandatory service provider. Original code MIT; data
 retains its upstream licenses (see THIRD_PARTY_NOTICES.md).
 
 ## Installation
 
-After the v0.9.0 release is published:
+Install the v0.9.1 public beta:
 
 ```sh
-go get github.com/abdulsalamalkhatib96/laravel-go-validation-rules@v0.9.0
+go get github.com/abdulsalamalkhatib96/laravel-go-validation-rules@v0.9.1
 ```
 
 This is not an official Laravel package or production certification.

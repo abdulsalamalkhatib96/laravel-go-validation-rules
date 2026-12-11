@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.1 — Public beta
+
+- Fail-closed batch lookup contract for unexpected IDs, extended validator fuzz tests, updated security dependencies and CI actions. Existing validation engine integration and registry scope preserved.
+- Tested by the full existing CI matrix on the release commit, including vulnerability checks.
+- Pre-1.0 API; not an independent security audit or production certification.
+
 ## v0.9.0 — First public beta
 
 - Native Laravel Go validation extensions, with typed immutable builders,

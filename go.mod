@@ -10,7 +10,7 @@ require (
 	go.mongodb.org/mongo-driver/v2 v2.10.1
 	golang.org/x/mod v0.43.0
 	golang.org/x/net v0.64.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 )
 
 require (

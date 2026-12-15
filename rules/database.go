@@ -15,6 +15,22 @@ import (
 // The callback owns SQL/MongoDB, soft delete and authorization policy.
 type BatchLookup[K comparable] func(context.Context, []K) ([]K, error)
 
+func nilLookupValue(v reflect.Value) bool {
+	switch v.Kind() {
+	case reflect.Invalid:
+		return true
+	case reflect.Chan, reflect.Func, reflect.Map, reflect.Pointer, reflect.Slice, reflect.UnsafePointer:
+		return v.IsNil()
+	}
+	return false
+}
+
+func validLookupID(id any) bool {
+	v := reflect.ValueOf(id)
+	// Map keys must also equal themselves, including composite keys.
+	return !nilLookupValue(v) && v.Comparable() && v.Equal(v)
+}
+
 // ModelsExist validates all IDs in a typed list using one bounded lookup.
 // Duplicate inputs are deduplicated, not silently treated as missing rows.
 func ModelsExist[K comparable](lookup BatchLookup[K]) Rule {
@@ -37,7 +53,7 @@ func modelsExist[K comparable](code string, lookup BatchLookup[K]) Rule {
 				return false, err
 			}
 			id, ok := rv.Index(i).Interface().(K)
-			if !ok || !reflect.ValueOf(id).IsValid() || !reflect.ValueOf(id).Comparable() {
+			if !ok || !validLookupID(id) {
 				return false, nil
 			}
 			if !wanted[id] {
@@ -54,7 +70,7 @@ func modelsExist[K comparable](code string, lookup BatchLookup[K]) Rule {
 		}
 		remaining := len(wanted)
 		for _, id := range found {
-			if !reflect.ValueOf(id).IsValid() || !reflect.ValueOf(id).Comparable() {
+			if !validLookupID(id) {
 				return false, ErrConfiguration
 			}
 			missing, requested := wanted[id]
@@ -87,7 +103,7 @@ func scopedModel[K comparable](name string, check ModelCheck[K]) Rule {
 			return false, ErrConfiguration
 		}
 		id, ok := f.Value.(K)
-		if !ok || !reflect.ValueOf(id).IsValid() || !reflect.ValueOf(id).Comparable() {
+		if !ok || !validLookupID(id) {
 			return false, nil
 		}
 		return check(ctx, id)
@@ -97,13 +113,13 @@ func scopedModel[K comparable](name string, check ModelCheck[K]) Rule {
 // Reuse native parameterized database checks. Column and table identifiers
 // must be static trusted application values; validation is not a unique index.
 func ScopedExists(table, column, scopeColumn string, scopeValue any) validation.Rule {
-	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || scopeValue == nil {
+	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || nilLookupValue(reflect.ValueOf(scopeValue)) {
 		return Rule{configErr: ErrConfiguration}
 	}
 	return rule.Exists(table, column).Where(scopeColumn, scopeValue)
 }
 func ScopedUnique(table, column, scopeColumn string, scopeValue any) validation.Rule {
-	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || scopeValue == nil {
+	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || nilLookupValue(reflect.ValueOf(scopeValue)) {
 		return Rule{configErr: ErrConfiguration}
 	}
 	return rule.Unique(table, column).Where(scopeColumn, scopeValue)
@@ -116,7 +132,31 @@ func SQLBatchLookup[K comparable](table, column string, scope func(*db.Query) *d
 		if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || scope == nil || len(ids) == 0 || len(ids) > 1000 {
 			return nil, ErrConfiguration
 		}
-		return db.Table(table).WhereIn(column, ids).WhereGroup(scope).Pluck[K](ctx, column)
+		for _, id := range ids {
+			if !validLookupID(id) {
+				return nil, ErrConfiguration
+			}
+		}
+		base := db.Table(table).WhereIn(column, ids)
+		grouped := base.WhereGroup(func(q *db.Query) *db.Query {
+			if filtered := scope(q); filtered != nil {
+				return filtered
+			}
+			return q
+		})
+		// Laravel Go v0.3.0 returns the original immutable query for an
+		// empty group. Keep TestSQLLookupBoundaries on framework upgrades.
+		if grouped == base {
+			return nil, ErrConfiguration
+		}
+		found, err := grouped.Limit(1001).Pluck[K](ctx, column)
+		if err != nil {
+			return nil, err
+		}
+		if len(found) > 1000 {
+			return nil, ErrConfiguration
+		}
+		return found, nil
 	}
 }
 

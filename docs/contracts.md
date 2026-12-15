@@ -40,3 +40,20 @@ Database callbacks must enforce tenant scope, soft-delete and ownership,
 with parameterized queries and cancellation. SQLBatchLookup uses Laravel's parameterized WhereIn and mandatory grouped scope; custom callbacks can use MongoDB. The optional adapters/mongodb package accepts a caller-owned collection and trusted nonempty scope. No ORM abstraction or automatic connection setup. ScopedExists/Unique delegate to native rules. Unique
 validation cannot prevent races; use database unique indexes. Authorization
 must still be enforced independently.
+
+### Scoped database checks on main
+
+ScopedExists and ScopedUnique reject nil and typed-nil scope values before
+calling the native rule. ModelsExist, ModelsBelongTo, ModelOwnedBy and
+AuthorizedModel reject typed-nil IDs and keys that cannot equal themselves
+(such as NaN) before invoking a callback. Unexpected callback output is a
+configuration error. Use immutable, comparable value IDs.
+
+SQLBatchLookup requires 1–1,000 input IDs. Its scope must return a query
+with a real grouped WHERE condition. Nil, empty and limit-only scopes fail
+with ErrConfiguration before a query runs. At most 1,001 rows are read to
+detect overflow. More than 1,000 results fail without returning partial
+data. This check uses the immutable WhereGroup behavior in Laravel Go
+v0.3.0 and is covered by the SQLite contract test. The application must
+still supply trusted tenant and soft-delete predicates. A nonempty group
+alone cannot establish authorization.

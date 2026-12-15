@@ -32,7 +32,10 @@ jobs:
           git diff --exit-code -- go.mod go.sum
       - run: go vet ./...
       - run: go test -race -coverpkg=./... -coverprofile=coverage.out ./...
-      - run: go tool cover -func=coverage.out
+      - name: Enforce project coverage floor
+        run: |
+          go tool cover -func=coverage.out | tee coverage.txt
+          awk '$1 == "total:" {ok = ($NF + 0 >= 90)} END {exit !ok}' coverage.txt
       - run: go test -run '^$' -bench . -benchmem ./...
       - run: go test ./rules -run '^$' -fuzz '^FuzzPersonName$' -fuzztime 5s
       - run: go test ./rules -run '^$' -fuzz '^FuzzDecimal$' -fuzztime 5s

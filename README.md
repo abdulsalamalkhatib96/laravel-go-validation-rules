@@ -1,5 +1,8 @@
 # Laravel Go Validation Rules
 
+> **Compatibility on main** — The Laravel integration now targets `go.laravel.com v0.3.0`. Use Go 1.27.5 or a newer patched toolchain for verification. The versioned installation instructions below refer to the previous tag on Laravel Go v0.2.0. Pin a reviewed commit to use the new baseline.
+
+
 [![CI](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/abdulsalamalkhatib96/laravel-go-validation-rules.svg)](https://pkg.go.dev/github.com/abdulsalamalkhatib96/laravel-go-validation-rules/rules)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

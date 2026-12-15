@@ -15,8 +15,12 @@ does not relicense them.
   copyright Unicode, Inc. Full notice: licenses/Unicode-3.0.txt.
   Expanded regular ranges and retained 19 reviewed territory assignments.
 - Country mappings: biter777/countries v1.7.5 (BSD-2-Clause).
-- Phone metadata: nyaruka/phonenumbers/v2 v2.1.0 (Apache-2.0).
-- IBAN: bowerbird-si/laravel-go-iban v0.1.0 (MIT).
+- Phone matching uses [nyaruka/phonenumbers/v2 v2.1.1](https://github.com/nyaruka/phonenumbers/blob/v2.1.1/LICENSE)
+  (MIT). The port uses [libphonenumber v9.0.45](https://github.com/google/libphonenumber/tree/v9.0.45)
+  for code and metadata (Apache-2.0). See the upstream LICENSE files.
+- IBAN uses bowerbird-si/laravel-go-iban v0.2.0 (MIT). See the
+  [upstream NOTICE](https://github.com/bowerbird-si/laravel-go-iban/blob/v0.2.0/NOTICE)
+  for country data provenance and additional notices.
 - Go x/text, x/net and x/mod: BSD-3-Clause. Other dependencies retain
   their upstream notices and licenses; see go.mod and go.sum.
 

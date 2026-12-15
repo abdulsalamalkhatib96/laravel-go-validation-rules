@@ -3,12 +3,12 @@
 Country alpha-2 uses a fixed assigned-code list; alpha-3 and numeric use pinned github.com/biter777/countries v1.7.5 (BSD-2-Clause). Currency uses Apache-2.0 Moov metadata selected by active ISO codes and checked against List One (see registries.md).
 Subdivision membership uses the CLDR release-49 regular validity snapshot plus 19 explicitly reviewed territory assignments; it is not a live authoritative ISO registry. See registries.md.
 Language and locale use x/text tables; calling codes and phones use
-nyaruka/phonenumbers/v2 v2.1.0. Phone format accepts only ASCII digits and
+nyaruka/phonenumbers/v2 v2.1.1. Phone format accepts only ASCII digits and
 ordinary formatting punctuation; international plus prefix is required
 unless default region or sibling country is given. Mobile/landline reject
 ambiguous FIXED_LINE_OR_MOBILE. Phone validity does not prove ownership.
 
-IBAN delegates to bowerbird-si/laravel-go-iban v0.1.0 (MIT); strict electronic
+IBAN delegates to bowerbird-si/laravel-go-iban v0.2.0 (MIT); strict electronic
 or its formatted parser. NationalChecksum(requireSupported) enables upstream national algorithms, optionally rejecting unsupported countries. Domestic account validation requires an explicit country policy.
 Card number checks length and Luhn only, not scheme, account or ownership.
 Decimal checks original exact decimal text, integral or native numeric.Decimal

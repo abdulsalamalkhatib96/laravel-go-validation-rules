@@ -34,9 +34,9 @@
   license for the SIX source files or independent legal clearance. The beta
   uses the separately licensed code-derived table, not an assumed license
   for the original ISO publication.
-- Calling codes and phone: phonenumbers/v2 v2.1.0.
-- IBAN: bowerbird-si/laravel-go-iban v0.1.0 (MIT); see upstream SWIFT registry
-  provenance. Unicode/language: Go Unicode tables and x/text v0.44.0.
+- Calling codes and phone: phonenumbers/v2 v2.1.1.
+- IBAN: bowerbird-si/laravel-go-iban v0.2.0 (MIT); see upstream SWIFT registry
+  provenance. Unicode/language: Go Unicode tables and x/text v0.45.0.
 
 Registry review is read-only and deterministic. Compare sources in CI,
 review updates, preserve notices, and never automatically overwrite data.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Align the native framework and IBAN dependencies with Laravel Go v0.3.0.
+- Refresh phone metadata to libphonenumber v9.0.45 and update x/text and x/mod. Recheck region-sensitive phone and language acceptance before rollout.
+- Enforce the 90% overall statement coverage floor in CI.
+
 ## v0.9.1 — Public beta
 
 - Fail-closed batch lookup contract for unexpected IDs, extended validator fuzz tests, updated security dependencies and CI actions. Existing validation engine integration and registry scope preserved.

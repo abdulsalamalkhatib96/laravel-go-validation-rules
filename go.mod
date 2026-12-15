@@ -4,13 +4,13 @@ go 1.27
 
 require (
 	github.com/biter777/countries v1.7.5
-	github.com/bowerbird-si/laravel-go-iban v0.1.0
-	github.com/nyaruka/phonenumbers/v2 v2.1.0
+	github.com/bowerbird-si/laravel-go-iban v0.2.0
+	github.com/nyaruka/phonenumbers/v2 v2.1.1
 	go.laravel.com v0.3.0
 	go.mongodb.org/mongo-driver/v2 v2.10.1
-	golang.org/x/mod v0.43.0
+	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.64.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 )
 
 require (

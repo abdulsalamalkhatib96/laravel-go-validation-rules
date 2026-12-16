@@ -30,10 +30,10 @@ import (
 )
 
 type StorePlayer struct {
-    Name string
-    Country string
-    Phone string
-    IBAN string
+    Name string `json:"name"`
+    Country string `json:"country"`
+    Phone string `json:"phone"`
+    IBAN string `json:"iban"`
 }
 
 func (f *StorePlayer) Rules() validation.Rules {
@@ -60,7 +60,7 @@ No remote calls are made by format validators.
 - Finance: IBAN, IBANCountry, BIC, BankAccountNumber (explicit country policy), CreditCardNumber, CardExpiryDate, CVV, Decimal, DecimalScale, DecimalPrecision, MoneyAmount, PositiveAmount, NonNegativeAmount, CurrencyAmount, Percentage, ExchangeRate, LEI, ISIN.
 - Formats: ISBN10/13, ISSN, EAN8/13, UPC, GTIN, CIDR, PrivateIP, PublicIP, DomainName, Hostname, PortNumber, RGBColor, Base64URL, SemanticVersion, Latitude, Longitude, GeoCoordinates.
 - Business: Delimited, OneOfRules, AllOfRules, ExactlyOneOfRules, NoneOfRules, UniqueBy, DateRange, Age, WorkingDay, BusinessHours, CountryCurrencyMatch, MutuallyExclusive, RequiredTogether, FileChecksum.
-- Database: ModelsExist/ModelsBelongTo (typed batch callbacks and native SQLBatchLookup), ModelOwnedBy, AuthorizedModel, ScopedExists and ScopedUnique (native database rules).
+- Database: ModelsExist/ModelsBelongTo (typed batch callbacks and TenantSQLBatchLookup and SQLBatchLookup), ModelOwnedBy, AuthorizedModel, ScopedExists and ScopedUnique (native database rules).
 
 Reuse framework MACAddress, HexColor, Base64, Timezone, Required, Each, When,
 Exists, Unique, etc. We deliberately do not duplicate equivalent checks.
@@ -89,8 +89,8 @@ applicable minor units.
 ## Database adapters
 
 ```go
-lookup := rules.SQLBatchLookup[string]("users", "id", func(q *db.Query) *db.Query {
-    return q.Where("tenant_id", "=", tenantID).WhereNull("deleted_at")
+lookup := rules.TenantSQLBatchLookup[string]("users", "id", "tenant_id", tenantID, func(q *db.Query) *db.Query {
+    return q.WhereNull("deleted_at")
 })
 ruleForIDs := rules.ModelsExist(lookup)
 ```

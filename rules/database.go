@@ -2,6 +2,7 @@ package rules
 
 import (
 	"context"
+	"database/sql/driver"
 	"reflect"
 	"regexp"
 
@@ -110,19 +111,75 @@ func scopedModel[K comparable](name string, check ModelCheck[K]) Rule {
 	})
 }
 
+// Capture tenant values while constructing a rule. Do not retain an
+// application pointer or a caller-owned byte slice across requests.
+func snapshotScope(value any) (any, bool) {
+	v := reflect.ValueOf(value)
+	if v.Kind() == reflect.Pointer {
+		v = v.Elem()
+	}
+	switch v.Kind() {
+	case reflect.String, reflect.Bool, reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64, reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return v.Interface(), true
+	case reflect.Slice, reflect.Array:
+		if v.Type().Elem().Kind() != reflect.Uint8 || nilLookupValue(v) {
+			return nil, false
+		}
+		copied := reflect.New(v.Type())
+		if v.Kind() == reflect.Slice {
+			copied.Elem().Set(reflect.MakeSlice(v.Type(), v.Len(), v.Len()))
+		}
+		reflect.Copy(copied.Elem(), v)
+		if custom, ok := copied.Interface().(driver.Valuer); ok {
+			return custom, true
+		}
+		return copied.Elem().Bytes(), true
+	}
+	return nil, false
+}
+
 // Reuse native parameterized database checks. Column and table identifiers
 // must be static trusted application values; validation is not a unique index.
 func ScopedExists(table, column, scopeColumn string, scopeValue any) validation.Rule {
-	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || nilLookupValue(reflect.ValueOf(scopeValue)) {
-		return Rule{configErr: ErrConfiguration}
+	scopeValue, ok := snapshotScope(scopeValue)
+	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || !ok {
+		return Rule{configErr: ErrConfiguration, implicit: true}
 	}
 	return rule.Exists(table, column).Where(scopeColumn, scopeValue)
 }
 func ScopedUnique(table, column, scopeColumn string, scopeValue any) validation.Rule {
-	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || nilLookupValue(reflect.ValueOf(scopeValue)) {
-		return Rule{configErr: ErrConfiguration}
+	scopeValue, ok := snapshotScope(scopeValue)
+	if !sqlIdentifier.MatchString(table) || !sqlIdentifier.MatchString(column) || !sqlIdentifier.MatchString(scopeColumn) || !ok {
+		return Rule{configErr: ErrConfiguration, implicit: true}
 	}
 	return rule.Unique(table, column).Where(scopeColumn, scopeValue)
+}
+
+// TenantSQLBatchLookup always applies tenant equality outside the optional
+// group. A deferred or OR predicate cannot widen the tenant boundary.
+func TenantSQLBatchLookup[K comparable](table, column, tenantColumn string, tenant any, extra func(*db.Query) *db.Query) BatchLookup[K] {
+	value, ok := snapshotScope(tenant)
+	if !ok || !sqlIdentifier.MatchString(tenantColumn) {
+		return func(context.Context, []K) ([]K, error) { return nil, ErrConfiguration }
+	}
+	return SQLBatchLookup[K](table, column, func(q *db.Query) *db.Query {
+		scoped := q.Where(tenantColumn, "=", value)
+		if extra == nil {
+			return scoped
+		}
+		var valid bool
+		grouped := scoped.WhereGroup(func(sub *db.Query) *db.Query {
+			if result := extra(sub); result != nil {
+				valid = true
+				return result
+			}
+			return sub
+		})
+		if !valid || grouped == scoped {
+			return nil
+		}
+		return grouped
+	})
 }
 
 // SQLBatchLookup uses native parameterized WhereIn and a mandatory grouped

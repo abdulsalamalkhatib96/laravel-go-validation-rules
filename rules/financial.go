@@ -212,6 +212,36 @@ func (r DecimalRule) Validate(ctx context.Context, f validation.Field) error {
 			r.hasExact && r.hasPrecision && r.exact > r.precision {
 			return false, ErrConfiguration
 		}
+		// Check that custom bounds intersect the rule's intrinsic domain.
+		outside := func(lo, hi int64) bool {
+			return maxValue != nil && maxValue.Cmp(big.NewRat(lo, 1)) < 0 || minValue != nil && minValue.Cmp(big.NewRat(hi, 1)) > 0
+		}
+		switch r.code {
+		case "positive_amount", "exchange_rate":
+			if maxValue != nil && maxValue.Sign() <= 0 {
+				return false, ErrConfiguration
+			}
+		case "money_amount", "non_negative_amount", "currency_amount":
+			if maxValue != nil && maxValue.Sign() < 0 {
+				return false, ErrConfiguration
+			}
+		case "percentage":
+			if outside(0, 100) {
+				return false, ErrConfiguration
+			}
+		case "latitude":
+			if outside(-90, 90) {
+				return false, ErrConfiguration
+			}
+		case "longitude":
+			if outside(-180, 180) {
+				return false, ErrConfiguration
+			}
+		case "port_number":
+			if outside(1, 65535) || r.hasExact && r.exact > 0 {
+				return false, ErrConfiguration
+			}
+		}
 		s, ok := decimalText(f)
 		if !ok {
 			return false, nil

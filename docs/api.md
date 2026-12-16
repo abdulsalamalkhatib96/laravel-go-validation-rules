@@ -21,7 +21,7 @@ and database failures are not validation failures.
 | Coordinates | Latitude, Longitude (exact text/integer bounds), GeoCoordinates(longitudeField) |
 | Composite | Delimited (1–100 default, custom separator, limits, distinct, trim), OneOfRules, AllOfRules, ExactlyOneOfRules, NoneOfRules, UniqueBy |
 | Business | DateRange, Age, WorkingDay, BusinessHours, CountryCurrencyMatch, MutuallyExclusive, RequiredTogether, FileChecksum (SHA-256) |
-| Database | ModelsExist, ModelsBelongTo, ModelOwnedBy, AuthorizedModel, ScopedExists, ScopedUnique, SQLBatchLookup; adapters/mongodb.Lookup |
+| Database | ModelsExist, ModelsBelongTo, ModelOwnedBy, AuthorizedModel, ScopedExists, ScopedUnique, TenantSQLBatchLookup, SQLBatchLookup; adapters/mongodb.Lookup |
 
 CodeRule.Allow/Deny replace each respective list; case-insensitive uses
 ASCII uppercase. NewCodeRegistry takes a version label and canonical codes,

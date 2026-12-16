@@ -88,27 +88,99 @@ type localizedRule struct {
 // Localized overrides a validation failure's message, not operational errors.
 // The application resolver must be concurrency-safe.
 func Localized(inner validation.Rule, resolve MessageResolver) validation.Rule {
+	if !ordinaryRule(inner) || resolve == nil {
+		return Rule{configErr: ErrConfiguration, implicit: true}
+	}
 	return localizedRule{inner, resolve}
 }
 func (r localizedRule) Validate(ctx context.Context, f validation.Field) error {
 	if !ordinaryRule(r.inner) || r.resolve == nil {
 		return ErrConfiguration
 	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	err := r.inner.Validate(ctx, f)
 	if err == nil {
-		return nil
+		return ctx.Err()
 	}
-	var failure *validation.Failure
-	if !errors.As(err, &failure) {
-		return err
+	failures, op := classify(err)
+	if stop := ctx.Err(); stop != nil {
+		if op != nil && !errors.Is(op, stop) {
+			return errors.Join(op, stop)
+		}
+		return stop
 	}
-	msg := r.resolve(ctx, failure.Rule)
-	if msg == "" {
-		return err
+	if op != nil {
+		return op
 	}
-	copyFailure := *failure
-	copyFailure.Message = msg
-	return &copyFailure
+	localized := make([]error, 0, len(failures))
+	for _, failure := range failures {
+		result := *failure
+		if msg := r.resolve(ctx, failure.Rule); msg != "" {
+			result.Message = msg
+		}
+		if stop := ctx.Err(); stop != nil {
+			return stop
+		}
+		localized = append(localized, &result)
+	}
+	if len(localized) == 1 {
+		return localized[0]
+	}
+	return errors.Join(localized...)
+}
+
+// Laravel Go inspects only one level of joined errors. Return operational
+// causes separately so a wrapped join cannot become a validation message.
+func classify(err error) ([]*validation.Failure, error) {
+	var failures []*validation.Failure
+	var causes []error
+	malformed := false
+	var walk func(error, int)
+	walk = func(e error, depth int) {
+		if depth > 64 || e == nil {
+			malformed = true
+			causes = append(causes, ErrConfiguration)
+			return
+		}
+		switch v := e.(type) {
+		case *validation.Failure:
+			if v == nil {
+				malformed = true
+				causes = append(causes, ErrConfiguration)
+				return
+			}
+			failures = append(failures, v)
+		case interface{ Unwrap() []error }:
+			children := v.Unwrap()
+			if len(children) == 0 {
+				causes = append(causes, e)
+			}
+			for _, child := range children {
+				walk(child, depth+1)
+			}
+		case interface{ Unwrap() error }:
+			if child := v.Unwrap(); child != nil {
+				walk(child, depth+1)
+			} else {
+				causes = append(causes, e)
+			}
+		default:
+			causes = append(causes, e)
+		}
+	}
+	walk(err, 0)
+	if len(failures) == 0 && !malformed {
+		return nil, err
+	}
+	if len(causes) == 1 {
+		return nil, causes[0]
+	}
+	if len(causes) > 0 {
+		return nil, errors.Join(causes...)
+	}
+	return failures, nil
 }
 func (r localizedRule) Implicit() bool {
 	v, ok := r.inner.(interface{ Implicit() bool })
@@ -118,7 +190,7 @@ func (r localizedRule) ResolveField(resolve func(any) string) validation.Rule {
 	if v, ok := r.inner.(interface {
 		ResolveField(func(any) string) validation.Rule
 	}); ok {
-		r.inner = v.ResolveField(resolve)
+		return Localized(v.ResolveField(resolve), r.resolve)
 	}
 	return r
 }

@@ -57,3 +57,19 @@ data. This check uses the immutable WhereGroup behavior in Laravel Go
 v0.3.0 and is covered by the SQLite contract test. The application must
 still supply trusted tenant and soft-delete predicates. A nonempty group
 alone cannot establish authorization.
+
+Use TenantSQLBatchLookup for tenant IDs. It binds the tenant separately
+from any additional grouped filters, including OR and deferred conditions.
+Pass nil when there is no extra filter. Supply static trusted identifiers
+and trusted filter builders. SQLBatchLookup checks immediately empty groups,
+but cannot tell whether raw or deferred predicates are tautologies.
+Explicitly include soft-delete and authorization restrictions as appropriate.
+
+ScopedExists, ScopedUnique and TenantSQLBatchLookup snapshot a string,
+integer, bool, byte array or byte slice, or a non-nil pointer to one.
+Other scope types fail with ErrConfiguration. Convert custom ID types to
+their database representation first. Construct rules per tenant.
+UniqueBy rejects nil and non-reflexive keys, including NaN. Numeric ranges
+disjoint from a rule's built-in limits are configuration errors.
+Localized resolves each validation message independently. Operational
+causes in a mixed error tree propagate to the caller.

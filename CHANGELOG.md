@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Preserve operational errors in wrapped joins and localize each child failure. Reject invalid keys, typed-nil rule wrappers and contradictory numeric bounds.
+- Capture SQL scope values at construction. See docs/contracts.md for supported types and the new TenantSQLBatchLookup helper.
+
 - Align the native framework and IBAN dependencies with Laravel Go v0.3.0.
 - Refresh phone metadata to libphonenumber v9.0.45 and update x/text and x/mod. Recheck region-sensitive phone and language acceptance before rollout.
 - Enforce the 90% overall statement coverage floor in CI.

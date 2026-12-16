@@ -2,7 +2,7 @@ package rules
 
 import (
 	"context"
-	"errors"
+
 	"fmt"
 	"reflect"
 	"slices"
@@ -34,9 +34,8 @@ func compose(mode string, children ...validation.Rule) Rule {
 				passes++
 				continue
 			}
-			var failure *validation.Failure
-			if !errors.As(err, &failure) {
-				return false, err
+			if _, op := classify(err); op != nil {
+				return false, op
 			}
 		}
 		switch mode {
@@ -111,9 +110,8 @@ func (r DelimitedRule) Validate(ctx context.Context, f validation.Field) error {
 				}
 				err := child.Validate(ctx, childField)
 				if err != nil {
-					var failure *validation.Failure
-					if !errors.As(err, &failure) {
-						return false, err
+					if _, op := classify(err); op != nil {
+						return false, op
 					}
 					valid = false
 				}
@@ -145,7 +143,7 @@ func UniqueBy[T any, K comparable](key func(T) (K, bool)) Rule {
 				return false, nil
 			}
 			k, ok := key(v)
-			if !ok || !reflect.ValueOf(k).IsValid() || !reflect.ValueOf(k).Comparable() || seen[k] {
+			if !ok || !validLookupID(k) || seen[k] {
 				return false, nil
 			}
 			seen[k] = true

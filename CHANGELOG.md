@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.10.0-beta.1 — Beta
 
 - Preserve operational errors in wrapped joins and localize each child failure. Reject invalid keys, typed-nil rule wrappers and contradictory numeric bounds.
 - Capture SQL scope values at construction. See docs/contracts.md for supported types and the new TenantSQLBatchLookup helper.

@@ -1,23 +1,22 @@
 # Laravel Go Validation Rules
 
-> **Compatibility on main** — The Laravel integration now targets `go.laravel.com v0.3.0`. Use Go 1.27.5 or a newer patched toolchain for verification. The versioned installation instructions below refer to the previous tag on Laravel Go v0.2.0. Pin a reviewed commit to use the new baseline.
-
+> **v0.10.0-beta.1** targets Laravel Go v0.3.0. The previous v0.9.1 beta targets v0.2.0. Review the [upgrade notes](docs/current-release.md) before changing versions.
 
 [![CI](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/abdulsalamalkhatib96/laravel-go-validation-rules.svg)](https://pkg.go.dev/github.com/abdulsalamalkhatib96/laravel-go-validation-rules/rules)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Independent native validation extensions for Laravel Go. Public beta
-v0.9.1; API may change before v1.0. Go 1.27, Laravel Go v0.2.0. No new
+v0.10.0-beta.1; API may change before v1.0. Go 1.27.5 recommended, Laravel Go v0.3.0. No new
 validation engine or mandatory service provider. Original code MIT; data
 retains its upstream licenses (see THIRD_PARTY_NOTICES.md).
 
 ## Installation
 
-Install the v0.9.1 public beta:
+Install the public beta with the following command.
 
 ```sh
-go get github.com/abdulsalamalkhatib96/laravel-go-validation-rules@v0.9.1
+go get github.com/abdulsalamalkhatib96/laravel-go-validation-rules/rules@v0.10.0-beta.1
 ```
 
 This is not an official Laravel package or production certification.

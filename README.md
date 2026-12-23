@@ -1,10 +1,19 @@
-# Laravel Go Validation Rules
+# ![Laravel Go Validation Rules • Typed request validation](https://raw.githubusercontent.com/abdulsalamalkhatib96/abdulsalamalkhatib96/main/banners/validation-rules.png)
+
+[![Tagged v0.10.0-beta.1](https://img.shields.io/badge/tag-v0.10.0--beta.1-096879?style=flat-square)](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/tree/v0.10.0-beta.1)
+[![CI on main](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/actions/workflows/ci.yml)
+[![License MIT](https://img.shields.io/badge/license-MIT-14324c?style=flat-square)](LICENSE)
+[![Go Reference](https://pkg.go.dev/badge/github.com/abdulsalamalkhatib96/laravel-go-validation-rules.svg)](https://pkg.go.dev/github.com/abdulsalamalkhatib96/laravel-go-validation-rules/rules)
+
+[Example](#installation) · [All 14 packages](https://github.com/abdulsalamalkhatib96/abdulsalamalkhatib96/blob/main/PACKAGES.md) · [Releases](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/releases) · [Issues](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/issues)
+
+| Tagged version | Go module | Laravel Go target | Status |
+| --- | --- | --- | --- |
+| [v0.10.0-beta.1](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/tree/v0.10.0-beta.1) | 1.27+ | v0.3.0 | Public beta |
+
+The table describes the tagged release. The current [main module](go.mod) pins Laravel Go **v0.4.0**. Use the tag above for the v0.3.0 examples below.
 
 > **v0.10.0-beta.1** targets Laravel Go v0.3.0. The previous v0.9.1 beta targets v0.2.0. Review the [upgrade notes](docs/current-release.md) before changing versions.
-
-[![CI](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulsalamalkhatib96/laravel-go-validation-rules/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/abdulsalamalkhatib96/laravel-go-validation-rules.svg)](https://pkg.go.dev/github.com/abdulsalamalkhatib96/laravel-go-validation-rules/rules)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Independent native validation extensions for Laravel Go. Public beta
 v0.10.0-beta.1; API may change before v1.0. Go 1.27.5 recommended, Laravel Go v0.3.0. No new

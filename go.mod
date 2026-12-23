@@ -7,7 +7,7 @@ require (
 	github.com/bowerbird-si/laravel-go-iban v0.3.0
 	github.com/nyaruka/phonenumbers/v2 v2.1.2
 	go.laravel.com v0.4.0
-	go.mongodb.org/mongo-driver/v2 v2.10.1
+	go.mongodb.org/mongo-driver/v2 v2.11.0
 	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.65.0
 	golang.org/x/text v0.45.0
